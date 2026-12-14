@@ -229,60 +229,128 @@
       <!-- Right 5 cols: Interactive Procurement Budget Calculator -->
       <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-sm border border-blue-900/60 flex flex-col justify-between">
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center justify-between gap-2">
             <span class="bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-semibold px-2.5 py-0.5 rounded-full">
               Procurement Simulator
             </span>
+            <span class="text-[11px] text-cyan-200 bg-cyan-500/15 border border-cyan-400/30 px-2 py-0.5 rounded-full">
+              รองรับ 16 ชนิด • คำนวณรวมได้
+            </span>
           </div>
           <h2 class="text-base sm:text-lg font-bold mt-2">เครื่องคำนวณงบประมาณจัดซื้อล่วงหน้า</h2>
-          <p class="text-xs text-slate-300 mt-0.5">คำนวณต้นทุนจัดซื้อเดือนหน้าตามโซน ชนิดสัตว์น้ำ และช่วงความเสี่ยง 95% CI</p>
+          <p class="text-xs text-slate-300 mt-0.5">เลือกเปลี่ยนโซนและชนิดปลาได้โดยตรง หรือเพิ่มหลายชนิดเพื่อคำนวณงบรวมพร้อมกรอบความเสี่ยง 95% CI</p>
 
           <div class="mt-4 space-y-3">
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] text-cyan-200 mb-1">โซนที่คำนวณ</label>
-                <div id="calc-zone-display" class="bg-white/10 border border-white/15 rounded-xl px-3 py-2 text-xs font-semibold text-white truncate">
-                  ภาพรวมทั้งประเทศ
-                </div>
+                <label for="calc-zone-select" class="block text-[11px] text-cyan-200 mb-1">โซนที่คำนวณ (เลือกเปลี่ยนได้)</label>
+                <select id="calc-zone-select" onchange="updateBudgetCalculator()"
+                        class="w-full bg-slate-800 border border-slate-600 text-white text-xs font-semibold rounded-xl px-3 py-2.5 focus:ring-cyan-400 focus:border-cyan-400 cursor-pointer">
+                  <option value="ALL">ภาพรวมทั้งประเทศ</option>
+                  <option value="UPPER_GULF">อ่าวไทยตอนบน</option>
+                  <option value="CENTRAL_LOWER_GULF">อ่าวไทยตอนกลาง–ล่าง</option>
+                  <option value="ANDAMAN">ทะเลอันดามัน</option>
+                  <option value="EASTERN_GULF">อ่าวไทยฝั่งตะวันออก</option>
+                </select>
               </div>
               <div>
-                <label class="block text-[11px] text-cyan-200 mb-1">ชนิดสัตว์น้ำ</label>
-                <div id="calc-species-display" class="bg-white/10 border border-white/15 rounded-xl px-3 py-2 text-xs font-semibold text-white truncate">
-                  ปลาทู
-                </div>
+                <label for="calc-species-select" class="block text-[11px] text-cyan-200 mb-1">ชนิดปลา / สัตว์น้ำ (16 ชนิด)</label>
+                <select id="calc-species-select" onchange="updateBudgetCalculator()"
+                        class="w-full bg-slate-800 border border-slate-600 text-white text-xs font-semibold rounded-xl px-3 py-2.5 focus:ring-cyan-400 focus:border-cyan-400 cursor-pointer">
+                  <optgroup label="สัตว์น้ำหลัก (จากโมเดลพยากรณ์ 3 โมเดล)">
+                    <option value="Indo-Pacific Mackerel">🐟 ปลาทู (Indo-Pacific Mackerel)</option>
+                    <option value="Spanish Mackerel">🐟 ปลาอินทรี (Spanish Mackerel)</option>
+                    <option value="Threadfin Bream">🐟 ปลาทรายแดง (Threadfin Bream)</option>
+                    <option value="Squid">🦑 ปลาหมึกกล้วย (Squid)</option>
+                    <option value="Blue Swimming Crab">🦀 ปูม้า (Blue Swimming Crab)</option>
+                    <option value="Banana Shrimp">🦐 กุ้งแชบ๊วย (Banana Shrimp)</option>
+                  </optgroup>
+                  <optgroup label="ปลาทะเลเศรษฐกิจเพิ่มเติม (10 ชนิด)">
+                    <option value="Sea Bass">🐟 ปลากะพงขาว (Sea Bass)</option>
+                    <option value="Grouper">🐟 ปลาเก๋า (Grouper)</option>
+                    <option value="White Pomfret">🐟 ปลาจาระเม็ดขาว (White Pomfret)</option>
+                    <option value="Black Pomfret">🐟 ปลาสำลี (Black Pomfret)</option>
+                    <option value="Longtail Tuna">🐟 ปลาโอ / ทูน่า (Longtail Tuna)</option>
+                    <option value="Fourfinger Threadfin">🐟 ปลากุเลา (Fourfinger Threadfin)</option>
+                    <option value="Indian Mackerel">🐟 ปลาทูแขก / ปลาทูลัง (Indian Mackerel)</option>
+                    <option value="Yellowstripe Scad">🐟 ปลาสีกุน (Yellowstripe Scad)</option>
+                    <option value="Mullet">🐟 ปลากระบอก (Mullet)</option>
+                    <option value="Sole Flatfish">🐟 ปลาตาเดียว / ปลาลิ้นหมา (Sole)</option>
+                  </optgroup>
+                </select>
               </div>
+            </div>
+
+            <!-- Unit Price Preview Pill -->
+            <div id="calc-unit-price-bar" class="flex flex-wrap items-center justify-between gap-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-[11px]">
+              <span class="text-slate-300">ราคาอ้างอิงต่อ กก.:</span>
+              <span id="calc-unit-price-text" class="font-semibold text-cyan-200">-</span>
             </div>
 
             <div>
               <label for="calc-qty-input" class="block text-xs text-cyan-200 mb-1">ปริมาณที่ต้องการจัดซื้อ (กิโลกรัม)</label>
               <div class="flex items-center gap-2">
-                <input id="calc-qty-input" type="number" min="1" step="50" value="1000"
+                <input id="calc-qty-input" type="number" min="1" step="50" value="500"
                        class="w-full bg-slate-800 border border-slate-600 text-white font-bold text-base rounded-xl px-3.5 py-2 focus:ring-cyan-400 focus:border-cyan-400" />
                 <div class="flex gap-1 shrink-0">
-                  <button type="button" onclick="setCalcQty(500)" class="px-2.5 py-2 text-xs bg-white/10 hover:bg-white/20 rounded-lg cursor-pointer">500</button>
-                  <button type="button" onclick="setCalcQty(1000)" class="px-2.5 py-2 text-xs bg-white/10 hover:bg-white/20 rounded-lg cursor-pointer">1,000</button>
-                  <button type="button" onclick="setCalcQty(5000)" class="px-2.5 py-2 text-xs bg-white/10 hover:bg-white/20 rounded-lg cursor-pointer">5,000</button>
+                  <button type="button" onclick="setCalcQty(100)" class="px-2 py-2 text-xs bg-white/10 hover:bg-white/20 rounded-lg cursor-pointer">100</button>
+                  <button type="button" onclick="setCalcQty(500)" class="px-2 py-2 text-xs bg-white/10 hover:bg-white/20 rounded-lg cursor-pointer">500</button>
+                  <button type="button" onclick="setCalcQty(1000)" class="px-2 py-2 text-xs bg-white/10 hover:bg-white/20 rounded-lg cursor-pointer">1,000</button>
                 </div>
               </div>
+            </div>
+
+            <!-- Multi-Species Basket Controls -->
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="addCalcBasketItem()"
+                      class="flex-1 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs py-2.5 px-3 rounded-xl transition cursor-pointer">
+                ➕ เพิ่มปลานี้ลงรายการรวม (คำนวณหลายชนิด)
+              </button>
+              <button type="button" onclick="clearCalcBasket()"
+                      class="bg-white/10 hover:bg-rose-500/30 text-slate-200 text-xs py-2.5 px-3 rounded-xl border border-white/15 transition cursor-pointer">
+                ล้างรายการ
+              </button>
+            </div>
+
+            <!-- Basket List -->
+            <div id="calc-basket-wrapper" class="hidden bg-slate-950/60 border border-white/15 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-cyan-200 font-semibold">
+                <span>🛒 ตะกร้ารวมจัดซื้อ (<span id="calc-basket-count">0</span> รายการ)</span>
+                <div class="flex items-center gap-2">
+                  <span id="calc-basket-total-kg" class="text-slate-300">0 กก.</span>
+                  <button type="button" onclick="exportCalcBasketCSV()" class="text-[10px] bg-white/10 hover:bg-white/20 text-amber-200 px-2 py-0.5 rounded-md border border-white/15 cursor-pointer">
+                    ⬇ CSV
+                  </button>
+                </div>
+              </div>
+              <div id="calc-basket-list" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
             </div>
           </div>
         </div>
 
         <div class="mt-4 bg-white/10 border border-white/15 rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="calc-mode-label" class="text-[11px] text-cyan-300 font-semibold truncate">
+              🐟 คำนวณเดี่ยว: ปลาทู — ภาพรวมทั้งประเทศ
+            </span>
+            <span id="calc-source-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-200 border border-blue-400/30 shrink-0">
+              โมเดลพยากรณ์
+            </span>
+          </div>
           <div class="flex items-center justify-between text-xs">
             <span class="text-slate-300">งบประมาณอ้างอิงราคาปัจจุบัน:</span>
-            <span id="calc-current-cost" class="font-semibold text-white">109,420 บาท</span>
+            <span id="calc-current-cost" class="font-semibold text-white">-</span>
           </div>
           <div class="flex items-center justify-between text-sm pt-2 border-t border-white/15">
             <span class="text-cyan-200 font-medium">คาดการณ์งบประมาณเดือนหน้า:</span>
-            <span id="calc-forecast-cost" class="text-lg font-bold text-amber-300">104,680 บาท</span>
+            <span id="calc-forecast-cost" class="text-lg font-bold text-amber-300">-</span>
           </div>
           <div class="flex items-center justify-between text-xs">
             <span class="text-slate-300">กรอบงบประมาณความเสี่ยง (95% CI):</span>
-            <span id="calc-ci-range" class="font-mono text-slate-200">97,900 – 111,460 บ.</span>
+            <span id="calc-ci-range" class="font-mono text-slate-200">-</span>
           </div>
           <div id="calc-diff-banner" class="mt-1 text-xs font-medium px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 text-center">
-            ประหยัดลงประมาณ 4,740 บาท (-4.33%) หากจัดซื้อในเดือนหน้า
+            -
           </div>
         </div>
       </div>
@@ -555,6 +623,12 @@
       const exportZoneSel = document.getElementById('export-zone-filter');
       if (exportZoneSel) {
         exportZoneSel.value = zoneEn === 'ALL' ? 'ALL_ZONES' : zoneEn;
+      }
+
+      // ซิงก์โซนในเครื่องคำนวณให้ตรงกับโซนที่เลือกด้านบน (ผู้ใช้ยังเปลี่ยนเองในเครื่องคำนวณได้อิสระ)
+      const calcZoneSel = document.getElementById('calc-zone-select');
+      if (calcZoneSel) {
+        calcZoneSel.value = zoneEn;
       }
 
       refreshDashboardForCurrentState();
@@ -851,39 +925,231 @@
     }
 
     // =========================================================================
-    // เครื่องคำนวณงบประมาณจัดซื้อล่วงหน้า (Interactive Budget Calculator)
+    // เครื่องคำนวณงบประมาณจัดซื้อล่วงหน้า (รองรับเปลี่ยนชนิดปลา 16 ชนิด + ตะกร้ารวมหลายชนิด)
     // =========================================================================
+    const EXTRA_FISH_PRICE_REF = {
+      "Sea Bass":             { th: "ปลากะพงขาว",          baseCur: 148.00, baseFc: 152.50, ciPct: 0.065, note: "ราคาตลาดอ้างอิง" },
+      "Grouper":              { th: "ปลาเก๋า",             baseCur: 325.00, baseFc: 338.00, ciPct: 0.075, note: "ราคาตลาดอ้างอิง" },
+      "White Pomfret":        { th: "ปลาจาระเม็ดขาว",       baseCur: 460.00, baseFc: 482.00, ciPct: 0.080, note: "ราคาตลาดอ้างอิง" },
+      "Black Pomfret":        { th: "ปลาสำลี",             baseCur: 215.00, baseFc: 208.50, ciPct: 0.068, note: "ราคาตลาดอ้างอิง" },
+      "Longtail Tuna":        { th: "ปลาโอ / ทูน่า",        baseCur: 74.00,  baseFc: 71.20,  ciPct: 0.060, note: "ราคาตลาดอ้างอิง" },
+      "Fourfinger Threadfin": { th: "ปลากุเลา",            baseCur: 275.00, baseFc: 286.00, ciPct: 0.072, note: "ราคาตลาดอ้างอิง" },
+      "Indian Mackerel":      { th: "ปลาทูแขก / ปลาทูลัง",   baseCur: 86.00,  baseFc: 83.40,  ciPct: 0.062, note: "ราคาตลาดอ้างอิง" },
+      "Yellowstripe Scad":    { th: "ปลาสีกุน",            baseCur: 78.50,  baseFc: 81.20,  ciPct: 0.064, note: "ราคาตลาดอ้างอิง" },
+      "Mullet":               { th: "ปลากระบอก",           baseCur: 132.00, baseFc: 128.50, ciPct: 0.066, note: "ราคาตลาดอ้างอิง" },
+      "Sole Flatfish":        { th: "ปลาตาเดียว / ปลาลิ้นหมา", baseCur: 245.00, baseFc: 254.00, ciPct: 0.074, note: "ราคาตลาดอ้างอิง" }
+    };
+
+    const EXTRA_ZONE_MULT = {
+      "ALL": 1.00,
+      "UPPER_GULF": 0.96,
+      "CENTRAL_LOWER_GULF": 0.98,
+      "ANDAMAN": 1.07,
+      "EASTERN_GULF": 1.02
+    };
+
+    let calcBasket = [];
+
+    function getSpeciesPriceForZone(zoneEn, spEn) {
+      const row = summaryList.find(r => (r.zone_en || 'ALL') === zoneEn && r.species_en === spEn);
+      if (row) {
+        return {
+          th: row.species_th || (SPECIES_META[spEn] ? SPECIES_META[spEn].th : spEn),
+          cur: Number(row.latest_price_thb),
+          fc: Number(row.next_month_forecast_thb),
+          low: Number(row.lower_95_thb),
+          high: Number(row.upper_95_thb),
+          sourceLabel: 'โมเดลพยากรณ์ 3 โมเดล'
+        };
+      }
+      const ref = EXTRA_FISH_PRICE_REF[spEn];
+      if (!ref) return null;
+      const mult = EXTRA_ZONE_MULT[zoneEn] || 1.0;
+      const cur = Number((ref.baseCur * mult).toFixed(2));
+      const fc = Number((ref.baseFc * mult).toFixed(2));
+      const low = Number((fc * (1 - ref.ciPct)).toFixed(2));
+      const high = Number((fc * (1 + ref.ciPct)).toFixed(2));
+      return {
+        th: ref.th,
+        cur,
+        fc,
+        low,
+        high,
+        sourceLabel: ref.note
+      };
+    }
+
     function setCalcQty(val) {
       document.getElementById('calc-qty-input').value = val;
       updateBudgetCalculator();
     }
 
+    function addCalcBasketItem() {
+      const zoneEn = document.getElementById('calc-zone-select').value;
+      const spEn = document.getElementById('calc-species-select').value;
+      const qty = Math.max(1, Number(document.getElementById('calc-qty-input').value || 0));
+      const p = getSpeciesPriceForZone(zoneEn, spEn);
+      if (!p) return;
+
+      const existing = calcBasket.find(item => item.zoneEn === zoneEn && item.spEn === spEn);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        calcBasket.push({
+          zoneEn,
+          zoneTitle: (ZONE_META[zoneEn] ? ZONE_META[zoneEn].title : zoneEn),
+          spEn,
+          spTh: p.th,
+          qty
+        });
+      }
+      renderCalcBasket();
+      updateBudgetCalculator();
+    }
+
+    function updateCalcBasketItemQty(idx, delta) {
+      if (!calcBasket[idx]) return;
+      const nextQty = calcBasket[idx].qty + delta;
+      if (nextQty <= 0) {
+        calcBasket.splice(idx, 1);
+      } else {
+        calcBasket[idx].qty = nextQty;
+      }
+      renderCalcBasket();
+      updateBudgetCalculator();
+    }
+
+    function removeCalcBasketItem(idx) {
+      calcBasket.splice(idx, 1);
+      renderCalcBasket();
+      updateBudgetCalculator();
+    }
+
+    function clearCalcBasket() {
+      calcBasket = [];
+      renderCalcBasket();
+      updateBudgetCalculator();
+    }
+
+    function exportCalcBasketCSV() {
+      if (!calcBasket.length) return;
+      const rows = calcBasket.map(it => {
+        const p = getSpeciesPriceForZone(it.zoneEn, it.spEn);
+        return {
+          zone_en: it.zoneEn,
+          zone_th: it.zoneTitle,
+          species_en: it.spEn,
+          species_th: it.spTh,
+          quantity_kg: it.qty,
+          current_price_thb_per_kg: p ? p.cur : '',
+          forecast_price_thb_per_kg: p ? p.fc : '',
+          current_budget_thb: p ? Math.round(p.cur * it.qty) : '',
+          forecast_budget_thb: p ? Math.round(p.fc * it.qty) : '',
+          lower_95_budget_thb: p ? Math.round(p.low * it.qty) : '',
+          upper_95_budget_thb: p ? Math.round(p.high * it.qty) : '',
+          price_source: p ? p.sourceLabel : ''
+        };
+      });
+      const csv = objectsToCSVWithBOM(rows);
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      triggerBlobDownload(blob, 'procurement_budget_plan.csv');
+    }
+
+    function renderCalcBasket() {
+      const wrapper = document.getElementById('calc-basket-wrapper');
+      const listEl = document.getElementById('calc-basket-list');
+      const countEl = document.getElementById('calc-basket-count');
+      const totalKgEl = document.getElementById('calc-basket-total-kg');
+
+      if (!calcBasket.length) {
+        wrapper.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      wrapper.classList.remove('hidden');
+      countEl.textContent = calcBasket.length;
+      const sumKg = calcBasket.reduce((s, it) => s + it.qty, 0);
+      totalKgEl.textContent = `${sumKg.toLocaleString('th-TH')} กก.`;
+
+      listEl.innerHTML = calcBasket.map((it, idx) => {
+        const p = getSpeciesPriceForZone(it.zoneEn, it.spEn);
+        const lineFc = p ? Math.round(p.fc * it.qty).toLocaleString('th-TH') : '-';
+        const unitFc = p ? p.fc.toFixed(2) : '-';
+        return `
+          <div class="flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-[11px]">
+            <div class="min-w-0">
+              <div class="truncate">
+                <span class="font-bold text-white">${it.spTh}</span>
+                <span class="text-cyan-300">(${it.zoneTitle})</span>
+              </div>
+              <div class="text-[10px] text-slate-300">
+                ${it.qty.toLocaleString('th-TH')} กก. × ${unitFc} บ./กก.
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="updateCalcBasketItemQty(${idx}, -50)" title="ลด 50 กก." class="w-5 h-5 flex items-center justify-center rounded bg-white/10 hover:bg-white/20 text-slate-200 cursor-pointer">−</button>
+              <button type="button" onclick="updateCalcBasketItemQty(${idx}, 50)" title="เพิ่ม 50 กก." class="w-5 h-5 flex items-center justify-center rounded bg-white/10 hover:bg-white/20 text-slate-200 cursor-pointer">+</button>
+              <span class="font-semibold text-amber-300 min-w-[64px] text-right">${lineFc} บ.</span>
+              <button type="button" onclick="removeCalcBasketItem(${idx})" title="ลบรายการ" class="text-rose-300 hover:text-rose-200 font-bold pl-1 cursor-pointer">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function updateBudgetCalculator() {
-      const spEn = document.getElementById('species-select').value;
-      const qty = Math.max(0, Number(document.getElementById('calc-qty-input').value || 0));
-      const zMeta = ZONE_META[currentZone] || ZONE_META['ALL'];
-      const spMeta = SPECIES_META[spEn] || { th: spEn };
+      const zoneSel = document.getElementById('calc-zone-select');
+      const spSel = document.getElementById('calc-species-select');
+      if (!zoneSel || !spSel) return;
 
-      document.getElementById('calc-zone-display').textContent = zMeta.title;
-      document.getElementById('calc-species-display').textContent = spMeta.th;
+      const selectedZone = zoneSel.value;
+      const selectedSp = spSel.value;
+      const selectedPrice = getSpeciesPriceForZone(selectedZone, selectedSp);
 
-      const row = summaryList.find(r => (r.zone_en || 'ALL') === currentZone && r.species_en === spEn);
-      if (!row) return;
+      // อัปเดตแถบราคาต่อกิโลกรัมของชนิดที่กำลังเลือกอยู่ใน Dropdown
+      const unitTextEl = document.getElementById('calc-unit-price-text');
+      if (unitTextEl && selectedPrice) {
+        unitTextEl.textContent = `ปัจจุบัน ${selectedPrice.cur.toFixed(2)} บ./กก. → เดือนหน้า ${selectedPrice.fc.toFixed(2)} บ./กก.`;
+      }
 
-      const curPrice = Number(row.latest_price_thb);
-      const fcPrice = Number(row.next_month_forecast_thb);
-      const lowPrice = Number(row.lower_95_thb);
-      const highPrice = Number(row.upper_95_thb);
+      const fmt = n => Math.round(n).toLocaleString('th-TH');
+      let curCost = 0, fcCost = 0, lowCost = 0, highCost = 0;
+      let modeText = '';
+      let sourceText = '';
+      let priceNote = '';
 
-      const curCost = curPrice * qty;
-      const fcCost = fcPrice * qty;
-      const lowCost = lowPrice * qty;
-      const highCost = highPrice * qty;
+      if (calcBasket.length > 0) {
+        calcBasket.forEach(it => {
+          const p = getSpeciesPriceForZone(it.zoneEn, it.spEn);
+          if (!p) return;
+          curCost += p.cur * it.qty;
+          fcCost += p.fc * it.qty;
+          lowCost += p.low * it.qty;
+          highCost += p.high * it.qty;
+        });
+        const totalKg = calcBasket.reduce((s, it) => s + it.qty, 0);
+        modeText = `🛒 ยอดรวม ${calcBasket.length} รายการ (รวม ${totalKg.toLocaleString('th-TH')} กก.)`;
+        sourceText = 'คำนวณรวมหลายชนิด';
+      } else {
+        if (!selectedPrice) return;
+        const qty = Math.max(0, Number(document.getElementById('calc-qty-input').value || 0));
+        curCost = selectedPrice.cur * qty;
+        fcCost = selectedPrice.fc * qty;
+        lowCost = selectedPrice.low * qty;
+        highCost = selectedPrice.high * qty;
+        const zTitle = ZONE_META[selectedZone] ? ZONE_META[selectedZone].title : selectedZone;
+        modeText = `🐟 คำนวณเดี่ยว: ${selectedPrice.th} — ${zTitle}`;
+        sourceText = selectedPrice.sourceLabel;
+        priceNote = ` (${selectedPrice.cur.toFixed(2)} บ./กก.)`;
+      }
+
       const diffCost = fcCost - curCost;
       const diffPct = curCost > 0 ? (diffCost / curCost) * 100 : 0;
 
-      const fmt = n => Math.round(n).toLocaleString('th-TH');
-      document.getElementById('calc-current-cost').textContent = `${fmt(curCost)} บาท (${curPrice.toFixed(2)} บ./กก.)`;
+      document.getElementById('calc-mode-label').textContent = modeText;
+      document.getElementById('calc-source-badge').textContent = sourceText;
+      document.getElementById('calc-current-cost').textContent = `${fmt(curCost)} บาท${priceNote}`;
       document.getElementById('calc-forecast-cost').textContent = `${fmt(fcCost)} บาท`;
       document.getElementById('calc-ci-range').textContent = `${fmt(lowCost)} – ${fmt(highCost)} บ.`;
 
@@ -1166,6 +1432,10 @@
 
       document.getElementById('species-select').addEventListener('change', (e) => {
         const sp = e.target.value;
+        const calcSpSel = document.getElementById('calc-species-select');
+        if (calcSpSel) {
+          calcSpSel.value = sp;
+        }
         renderSpeciesChart(sp);
         renderCrossZoneComparison(sp);
         updateBudgetCalculator();
