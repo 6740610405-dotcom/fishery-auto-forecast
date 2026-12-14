@@ -1,40 +1,82 @@
-name: Auto Fishery Data & Forecast Pipeline
+name: Unified Fishery Forecast & Ocean Pulse v4.0
 
 on:
   schedule:
-    - cron: '0 2 5 * *'
+    # 1) รันทุกวัน 07:00 น. (เวลาไทย = 00:00 UTC) อัปเดตคลื่นลม Open-Meteo + ข่าว + แจ้งเตือนคลื่นสูง
+    - cron: '0 0 * * *'
+    # 2) รันทุกวันที่ 1 ของเดือน 08:00 น. (เวลาไทย = 01:00 UTC) ดึงราคาใหม่ + เทรนโมเดล + Backtesting + วาดกราฟ
+    - cron: '0 1 1 * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'เลือกโหมดการทำงาน (full = รันทั้งหมด, daily-pulse = อัปเดตข่าว/คลื่นลมไว, forecast-only = เฉพาะโมเดล)'
+        required: true
+        default: 'full'
+        type: choice
+        options:
+          - full
+          - daily-pulse
+          - forecast-only
+      force_notify:
+        description: 'บังคับส่งข้อความทดสอบไปยัง Webhook (Discord/Telegram/LINE) แม้ไม่มีเหตุฉุกเฉิน'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
 
 jobs:
-  run-pipeline:
+  run-fishery-pipeline:
     runs-on: ubuntu-latest
 
     steps:
-      - name: 1. ดึงโค้ดและฐานข้อมูลล่าสุดจาก Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-      - name: 2. ติดตั้ง Python 3.11
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: 'pip'
 
-      - name: 3. ติดตั้งไลบรารีสำหรับดึงข้อมูลและวิเคราะห์ Time Series
+      - name: Install Python dependencies
         run: |
-          pip install --upgrade pip
-          pip install pandas numpy matplotlib requests beautifulsoup4 lxml openpyxl statsmodels scikit-learn
+          python -m pip install --upgrade pip
+          pip install pandas numpy scipy statsmodels scikit-learn matplotlib
 
-      - name: 4. รันสคริปต์ดึงข้อมูล วิเคราะห์ และสร้างกราฟพยากรณ์อัตโนมัติ
+      - name: Determine execution mode
+        id: set_mode
+        run: |
+          if [ "${{ github.event_name }}" == "workflow_dispatch" ]; then
+            echo "MODE=${{ github.event.inputs.mode }}" >> $GITHUB_OUTPUT
+          elif [ "${{ github.event.schedule }}" == "0 1 1 * *" ]; then
+            echo "MODE=full" >> $GITHUB_OUTPUT
+          else
+            echo "MODE=daily-pulse" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Run Unified Fishery Pipeline v4.0
         env:
+          GOOGLE_SHEETS_CSV_URL: ${{ secrets.GOOGLE_SHEETS_CSV_URL }}
           NOTIFY_WEBHOOK_URL: ${{ secrets.NOTIFY_WEBHOOK_URL }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FORCE_NOTIFY: ${{ github.event.inputs.force_notify || 'false' }}
         run: |
-          python auto_fishery_pipeline.py
+          echo "Running mode: ${{ steps.set_mode.outputs.MODE }}"
+          python auto_fishery_pipeline.py --mode "${{ steps.set_mode.outputs.MODE }}"
 
-      - name: 5. บันทึกไฟล์ข้อมูลและกราฟที่อัปเดตแล้วกลับเข้า GitHub อัตโนมัติ
+      - name: Commit and Push updated outputs
         run: |
-          git config --local user.email "github-actions[bot]@users.noreply.github.com"
-          git config --local user.name "github-actions[bot]"
-          git add fishery_yield_price_data.csv latest_forecast_report.csv latest_forecast_chart.png
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update fishery data & forecast" && git push)
+          git config --global user.name "Fishery-Auto-Bot"
+          git config --global user.email "actions@github.com"
+          git add fishery_yield_price_data.csv latest_forecast_report.csv latest_forecast_timeseries.csv forecast_history_log.csv latest_forecast_chart.png latest_fishery_news.json || true
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Auto-update (${{ steps.set_mode.outputs.MODE }}): $(date +'%Y-%m-%d %H:%M UTC')"
+            git pull --rebase origin main || true
+            git push
+          fi
