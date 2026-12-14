@@ -1,181 +1,181 @@
 ﻿date,zone_en,zone_th,species_th,species_en,forecast_price_thb,lower_95_thb,upper_95_thb,best_model
-2026-01-01,ALL,ภาพรวมทั้งประเทศ,กุ้งแชบ๊วย,Banana Shrimp,322.59,308.48,336.71,Weighted Ensemble
-2026-02-01,ALL,ภาพรวมทั้งประเทศ,กุ้งแชบ๊วย,Banana Shrimp,329.07,314.22,343.92,Weighted Ensemble
-2026-03-01,ALL,ภาพรวมทั้งประเทศ,กุ้งแชบ๊วย,Banana Shrimp,336.74,321.39,352.1,Weighted Ensemble
-2026-04-01,ALL,ภาพรวมทั้งประเทศ,กุ้งแชบ๊วย,Banana Shrimp,336.3,320.48,352.11,Weighted Ensemble
-2026-05-01,ALL,ภาพรวมทั้งประเทศ,กุ้งแชบ๊วย,Banana Shrimp,323.29,307.03,339.54,Weighted Ensemble
-2026-06-01,ALL,ภาพรวมทั้งประเทศ,กุ้งแชบ๊วย,Banana Shrimp,323.01,306.34,339.69,Weighted Ensemble
+2026-01-01,ALL,ภาพรวมทั้งประเทศ,กุ้งแชบ๊วย,Banana Shrimp,322.2,308.09,336.32,Weighted Ensemble
+2026-02-01,ALL,ภาพรวมทั้งประเทศ,กุ้งแชบ๊วย,Banana Shrimp,328.35,313.5,343.2,Weighted Ensemble
+2026-03-01,ALL,ภาพรวมทั้งประเทศ,กุ้งแชบ๊วย,Banana Shrimp,335.98,320.62,351.34,Weighted Ensemble
+2026-04-01,ALL,ภาพรวมทั้งประเทศ,กุ้งแชบ๊วย,Banana Shrimp,335.51,319.69,351.33,Weighted Ensemble
+2026-05-01,ALL,ภาพรวมทั้งประเทศ,กุ้งแชบ๊วย,Banana Shrimp,323.05,306.79,339.3,Weighted Ensemble
+2026-06-01,ALL,ภาพรวมทั้งประเทศ,กุ้งแชบ๊วย,Banana Shrimp,322.6,305.93,339.27,Weighted Ensemble
 2026-01-01,ALL,ภาพรวมทั้งประเทศ,ปลาทรายแดง,Threadfin Bream,81.37,76.2,86.54,SARIMAX (Exog)
 2026-02-01,ALL,ภาพรวมทั้งประเทศ,ปลาทรายแดง,Threadfin Bream,83.41,77.85,88.97,SARIMAX (Exog)
 2026-03-01,ALL,ภาพรวมทั้งประเทศ,ปลาทรายแดง,Threadfin Bream,82.89,77.26,88.52,SARIMAX (Exog)
 2026-04-01,ALL,ภาพรวมทั้งประเทศ,ปลาทรายแดง,Threadfin Bream,82.92,77.28,88.57,SARIMAX (Exog)
 2026-05-01,ALL,ภาพรวมทั้งประเทศ,ปลาทรายแดง,Threadfin Bream,75.13,69.48,80.79,SARIMAX (Exog)
 2026-06-01,ALL,ภาพรวมทั้งประเทศ,ปลาทรายแดง,Threadfin Bream,74.86,69.21,80.52,SARIMAX (Exog)
-2026-01-01,ALL,ภาพรวมทั้งประเทศ,ปลาทู,Indo-Pacific Mackerel,101.86,96.53,107.18,SARIMAX (Exog)
-2026-02-01,ALL,ภาพรวมทั้งประเทศ,ปลาทู,Indo-Pacific Mackerel,120.96,115.62,126.3,SARIMAX (Exog)
-2026-03-01,ALL,ภาพรวมทั้งประเทศ,ปลาทู,Indo-Pacific Mackerel,122.64,117.3,127.98,SARIMAX (Exog)
-2026-04-01,ALL,ภาพรวมทั้งประเทศ,ปลาทู,Indo-Pacific Mackerel,125.92,120.58,131.26,SARIMAX (Exog)
-2026-05-01,ALL,ภาพรวมทั้งประเทศ,ปลาทู,Indo-Pacific Mackerel,103.1,97.76,108.45,SARIMAX (Exog)
-2026-06-01,ALL,ภาพรวมทั้งประเทศ,ปลาทู,Indo-Pacific Mackerel,93.76,88.42,99.1,SARIMAX (Exog)
-2026-01-01,ALL,ภาพรวมทั้งประเทศ,ปลาหมึกกล้วย,Squid,212.76,205.4,220.12,Random Forest (Exog)
-2026-02-01,ALL,ภาพรวมทั้งประเทศ,ปลาหมึกกล้วย,Squid,212.79,204.99,220.59,Random Forest (Exog)
-2026-03-01,ALL,ภาพรวมทั้งประเทศ,ปลาหมึกกล้วย,Squid,186.19,177.97,194.4,Random Forest (Exog)
-2026-04-01,ALL,ภาพรวมทั้งประเทศ,ปลาหมึกกล้วย,Squid,186.83,178.22,195.45,Random Forest (Exog)
-2026-05-01,ALL,ภาพรวมทั้งประเทศ,ปลาหมึกกล้วย,Squid,180.84,171.85,189.83,Random Forest (Exog)
-2026-06-01,ALL,ภาพรวมทั้งประเทศ,ปลาหมึกกล้วย,Squid,181.44,172.09,190.79,Random Forest (Exog)
-2026-01-01,ALL,ภาพรวมทั้งประเทศ,ปลาอินทรี,Spanish Mackerel,213.66,205.45,221.87,Holt-Winters
-2026-02-01,ALL,ภาพรวมทั้งประเทศ,ปลาอินทรี,Spanish Mackerel,219.29,210.56,228.01,Holt-Winters
-2026-03-01,ALL,ภาพรวมทั้งประเทศ,ปลาอินทรี,Spanish Mackerel,223.38,214.16,232.59,Holt-Winters
-2026-04-01,ALL,ภาพรวมทั้งประเทศ,ปลาอินทรี,Spanish Mackerel,226.76,217.08,236.44,Holt-Winters
-2026-05-01,ALL,ภาพรวมทั้งประเทศ,ปลาอินทรี,Spanish Mackerel,211.98,201.85,222.1,Holt-Winters
-2026-06-01,ALL,ภาพรวมทั้งประเทศ,ปลาอินทรี,Spanish Mackerel,207.52,196.96,218.07,Holt-Winters
-2026-01-01,ALL,ภาพรวมทั้งประเทศ,ปูม้า,Blue Swimming Crab,250.16,240.51,259.81,Random Forest (Exog)
-2026-02-01,ALL,ภาพรวมทั้งประเทศ,ปูม้า,Blue Swimming Crab,264.56,254.33,274.78,Random Forest (Exog)
-2026-03-01,ALL,ภาพรวมทั้งประเทศ,ปูม้า,Blue Swimming Crab,265.2,254.44,275.97,Random Forest (Exog)
-2026-04-01,ALL,ภาพรวมทั้งประเทศ,ปูม้า,Blue Swimming Crab,270.88,259.6,282.17,Random Forest (Exog)
-2026-05-01,ALL,ภาพรวมทั้งประเทศ,ปูม้า,Blue Swimming Crab,272.27,260.49,284.06,Random Forest (Exog)
-2026-06-01,ALL,ภาพรวมทั้งประเทศ,ปูม้า,Blue Swimming Crab,272.44,260.18,284.69,Random Forest (Exog)
-2026-01-01,ANDAMAN,ทะเลอันดามัน,กุ้งแชบ๊วย,Banana Shrimp,305.11,295.21,315.02,Weighted Ensemble
-2026-02-01,ANDAMAN,ทะเลอันดามัน,กุ้งแชบ๊วย,Banana Shrimp,304.85,294.45,315.24,Weighted Ensemble
-2026-03-01,ANDAMAN,ทะเลอันดามัน,กุ้งแชบ๊วย,Banana Shrimp,291.63,280.45,302.8,Weighted Ensemble
-2026-04-01,ANDAMAN,ทะเลอันดามัน,กุ้งแชบ๊วย,Banana Shrimp,326.41,314.78,338.04,Weighted Ensemble
-2026-05-01,ANDAMAN,ทะเลอันดามัน,กุ้งแชบ๊วย,Banana Shrimp,341.97,329.77,354.17,Weighted Ensemble
-2026-06-01,ANDAMAN,ทะเลอันดามัน,กุ้งแชบ๊วย,Banana Shrimp,360.01,347.36,372.66,Weighted Ensemble
-2026-01-01,ANDAMAN,ทะเลอันดามัน,ปลาทรายแดง,Threadfin Bream,76.16,74.13,78.2,Weighted Ensemble
-2026-02-01,ANDAMAN,ทะเลอันดามัน,ปลาทรายแดง,Threadfin Bream,75.13,73.0,77.26,Weighted Ensemble
-2026-03-01,ANDAMAN,ทะเลอันดามัน,ปลาทรายแดง,Threadfin Bream,74.04,71.83,76.25,Weighted Ensemble
-2026-04-01,ANDAMAN,ทะเลอันดามัน,ปลาทรายแดง,Threadfin Bream,81.18,78.9,83.47,Weighted Ensemble
-2026-05-01,ANDAMAN,ทะเลอันดามัน,ปลาทรายแดง,Threadfin Bream,85.92,83.56,88.28,Weighted Ensemble
-2026-06-01,ANDAMAN,ทะเลอันดามัน,ปลาทรายแดง,Threadfin Bream,89.41,86.98,91.83,Weighted Ensemble
-2026-01-01,ANDAMAN,ทะเลอันดามัน,ปลาทู,Indo-Pacific Mackerel,99.89,97.1,102.69,Weighted Ensemble
-2026-02-01,ANDAMAN,ทะเลอันดามัน,ปลาทู,Indo-Pacific Mackerel,97.17,94.24,100.1,Weighted Ensemble
-2026-03-01,ANDAMAN,ทะเลอันดามัน,ปลาทู,Indo-Pacific Mackerel,95.27,92.22,98.31,Weighted Ensemble
-2026-04-01,ANDAMAN,ทะเลอันดามัน,ปลาทู,Indo-Pacific Mackerel,105.75,102.61,108.9,Weighted Ensemble
-2026-05-01,ANDAMAN,ทะเลอันดามัน,ปลาทู,Indo-Pacific Mackerel,110.69,107.45,113.93,Weighted Ensemble
-2026-06-01,ANDAMAN,ทะเลอันดามัน,ปลาทู,Indo-Pacific Mackerel,116.23,112.89,119.56,Weighted Ensemble
-2026-01-01,ANDAMAN,ทะเลอันดามัน,ปลาหมึกกล้วย,Squid,189.61,181.99,197.23,Random Forest (Exog)
-2026-02-01,ANDAMAN,ทะเลอันดามัน,ปลาหมึกกล้วย,Squid,185.85,177.77,193.92,Random Forest (Exog)
-2026-03-01,ANDAMAN,ทะเลอันดามัน,ปลาหมึกกล้วย,Squid,182.14,173.63,190.64,Random Forest (Exog)
+2026-01-01,ALL,ภาพรวมทั้งประเทศ,ปลาทู,Indo-Pacific Mackerel,130.83,125.5,136.15,SARIMAX (Exog)
+2026-02-01,ALL,ภาพรวมทั้งประเทศ,ปลาทู,Indo-Pacific Mackerel,149.93,144.6,155.27,SARIMAX (Exog)
+2026-03-01,ALL,ภาพรวมทั้งประเทศ,ปลาทู,Indo-Pacific Mackerel,151.61,146.27,156.95,SARIMAX (Exog)
+2026-04-01,ALL,ภาพรวมทั้งประเทศ,ปลาทู,Indo-Pacific Mackerel,154.89,149.55,160.24,SARIMAX (Exog)
+2026-05-01,ALL,ภาพรวมทั้งประเทศ,ปลาทู,Indo-Pacific Mackerel,132.08,126.73,137.42,SARIMAX (Exog)
+2026-06-01,ALL,ภาพรวมทั้งประเทศ,ปลาทู,Indo-Pacific Mackerel,122.73,117.39,128.07,SARIMAX (Exog)
+2026-01-01,ALL,ภาพรวมทั้งประเทศ,ปลาหมึกกล้วย,Squid,212.84,205.48,220.19,Random Forest (Exog)
+2026-02-01,ALL,ภาพรวมทั้งประเทศ,ปลาหมึกกล้วย,Squid,212.87,205.08,220.66,Random Forest (Exog)
+2026-03-01,ALL,ภาพรวมทั้งประเทศ,ปลาหมึกกล้วย,Squid,186.71,178.5,194.92,Random Forest (Exog)
+2026-04-01,ALL,ภาพรวมทั้งประเทศ,ปลาหมึกกล้วย,Squid,187.44,178.84,196.05,Random Forest (Exog)
+2026-05-01,ALL,ภาพรวมทั้งประเทศ,ปลาหมึกกล้วย,Squid,181.78,172.8,190.76,Random Forest (Exog)
+2026-06-01,ALL,ภาพรวมทั้งประเทศ,ปลาหมึกกล้วย,Squid,182.22,172.88,191.57,Random Forest (Exog)
+2026-01-01,ALL,ภาพรวมทั้งประเทศ,ปลาอินทรี,Spanish Mackerel,213.69,205.48,221.9,Holt-Winters
+2026-02-01,ALL,ภาพรวมทั้งประเทศ,ปลาอินทรี,Spanish Mackerel,219.31,210.58,228.03,Holt-Winters
+2026-03-01,ALL,ภาพรวมทั้งประเทศ,ปลาอินทรี,Spanish Mackerel,223.39,214.17,232.61,Holt-Winters
+2026-04-01,ALL,ภาพรวมทั้งประเทศ,ปลาอินทรี,Spanish Mackerel,226.77,217.09,236.46,Holt-Winters
+2026-05-01,ALL,ภาพรวมทั้งประเทศ,ปลาอินทรี,Spanish Mackerel,211.98,201.85,222.11,Holt-Winters
+2026-06-01,ALL,ภาพรวมทั้งประเทศ,ปลาอินทรี,Spanish Mackerel,207.51,196.96,218.06,Holt-Winters
+2026-01-01,ALL,ภาพรวมทั้งประเทศ,ปูม้า,Blue Swimming Crab,251.11,241.47,260.76,Random Forest (Exog)
+2026-02-01,ALL,ภาพรวมทั้งประเทศ,ปูม้า,Blue Swimming Crab,266.19,255.97,276.41,Random Forest (Exog)
+2026-03-01,ALL,ภาพรวมทั้งประเทศ,ปูม้า,Blue Swimming Crab,266.64,255.87,277.41,Random Forest (Exog)
+2026-04-01,ALL,ภาพรวมทั้งประเทศ,ปูม้า,Blue Swimming Crab,272.33,261.05,283.62,Random Forest (Exog)
+2026-05-01,ALL,ภาพรวมทั้งประเทศ,ปูม้า,Blue Swimming Crab,273.43,261.65,285.21,Random Forest (Exog)
+2026-06-01,ALL,ภาพรวมทั้งประเทศ,ปูม้า,Blue Swimming Crab,273.53,261.27,285.79,Random Forest (Exog)
+2026-01-01,ANDAMAN,ทะเลอันดามัน,กุ้งแชบ๊วย,Banana Shrimp,303.15,293.25,313.06,Weighted Ensemble
+2026-02-01,ANDAMAN,ทะเลอันดามัน,กุ้งแชบ๊วย,Banana Shrimp,302.85,292.46,313.25,Weighted Ensemble
+2026-03-01,ANDAMAN,ทะเลอันดามัน,กุ้งแชบ๊วย,Banana Shrimp,289.61,278.44,300.79,Weighted Ensemble
+2026-04-01,ANDAMAN,ทะเลอันดามัน,กุ้งแชบ๊วย,Banana Shrimp,324.42,312.79,336.05,Weighted Ensemble
+2026-05-01,ANDAMAN,ทะเลอันดามัน,กุ้งแชบ๊วย,Banana Shrimp,339.93,327.73,352.13,Weighted Ensemble
+2026-06-01,ANDAMAN,ทะเลอันดามัน,กุ้งแชบ๊วย,Banana Shrimp,358.02,345.37,370.67,Weighted Ensemble
+2026-01-01,ANDAMAN,ทะเลอันดามัน,ปลาทรายแดง,Threadfin Bream,76.09,74.06,78.12,Weighted Ensemble
+2026-02-01,ANDAMAN,ทะเลอันดามัน,ปลาทรายแดง,Threadfin Bream,75.06,72.93,77.19,Weighted Ensemble
+2026-03-01,ANDAMAN,ทะเลอันดามัน,ปลาทรายแดง,Threadfin Bream,73.97,71.76,76.18,Weighted Ensemble
+2026-04-01,ANDAMAN,ทะเลอันดามัน,ปลาทรายแดง,Threadfin Bream,81.11,78.83,83.39,Weighted Ensemble
+2026-05-01,ANDAMAN,ทะเลอันดามัน,ปลาทรายแดง,Threadfin Bream,85.85,83.5,88.21,Weighted Ensemble
+2026-06-01,ANDAMAN,ทะเลอันดามัน,ปลาทรายแดง,Threadfin Bream,89.34,86.92,91.77,Weighted Ensemble
+2026-01-01,ANDAMAN,ทะเลอันดามัน,ปลาทู,Indo-Pacific Mackerel,99.61,96.82,102.41,Weighted Ensemble
+2026-02-01,ANDAMAN,ทะเลอันดามัน,ปลาทู,Indo-Pacific Mackerel,96.87,93.94,99.8,Weighted Ensemble
+2026-03-01,ANDAMAN,ทะเลอันดามัน,ปลาทู,Indo-Pacific Mackerel,95.03,91.99,98.08,Weighted Ensemble
+2026-04-01,ANDAMAN,ทะเลอันดามัน,ปลาทู,Indo-Pacific Mackerel,105.47,102.32,108.61,Weighted Ensemble
+2026-05-01,ANDAMAN,ทะเลอันดามัน,ปลาทู,Indo-Pacific Mackerel,110.4,107.16,113.64,Weighted Ensemble
+2026-06-01,ANDAMAN,ทะเลอันดามัน,ปลาทู,Indo-Pacific Mackerel,115.94,112.6,119.27,Weighted Ensemble
+2026-01-01,ANDAMAN,ทะเลอันดามัน,ปลาหมึกกล้วย,Squid,189.81,182.19,197.43,Random Forest (Exog)
+2026-02-01,ANDAMAN,ทะเลอันดามัน,ปลาหมึกกล้วย,Squid,186.0,177.92,194.07,Random Forest (Exog)
+2026-03-01,ANDAMAN,ทะเลอันดามัน,ปลาหมึกกล้วย,Squid,182.24,173.74,190.75,Random Forest (Exog)
 2026-04-01,ANDAMAN,ทะเลอันดามัน,ปลาหมึกกล้วย,Squid,204.07,195.15,212.98,Random Forest (Exog)
-2026-05-01,ANDAMAN,ทะเลอันดามัน,ปลาหมึกกล้วย,Squid,209.27,199.96,218.58,Random Forest (Exog)
-2026-06-01,ANDAMAN,ทะเลอันดามัน,ปลาหมึกกล้วย,Squid,219.61,209.92,229.29,Random Forest (Exog)
-2026-01-01,ANDAMAN,ทะเลอันดามัน,ปลาอินทรี,Spanish Mackerel,205.07,199.5,210.64,Weighted Ensemble
-2026-02-01,ANDAMAN,ทะเลอันดามัน,ปลาอินทรี,Spanish Mackerel,202.23,196.44,208.02,Weighted Ensemble
-2026-03-01,ANDAMAN,ทะเลอันดามัน,ปลาอินทรี,Spanish Mackerel,196.29,190.28,202.29,Weighted Ensemble
-2026-04-01,ANDAMAN,ทะเลอันดามัน,ปลาอินทรี,Spanish Mackerel,221.32,215.11,227.53,Weighted Ensemble
-2026-05-01,ANDAMAN,ทะเลอันดามัน,ปลาอินทรี,Spanish Mackerel,231.65,225.24,238.05,Weighted Ensemble
-2026-06-01,ANDAMAN,ทะเลอันดามัน,ปลาอินทรี,Spanish Mackerel,242.25,235.66,248.85,Weighted Ensemble
+2026-05-01,ANDAMAN,ทะเลอันดามัน,ปลาหมึกกล้วย,Squid,209.42,200.11,218.72,Random Forest (Exog)
+2026-06-01,ANDAMAN,ทะเลอันดามัน,ปลาหมึกกล้วย,Squid,219.88,210.2,229.56,Random Forest (Exog)
+2026-01-01,ANDAMAN,ทะเลอันดามัน,ปลาอินทรี,Spanish Mackerel,204.85,199.28,210.42,Weighted Ensemble
+2026-02-01,ANDAMAN,ทะเลอันดามัน,ปลาอินทรี,Spanish Mackerel,202.03,196.23,207.82,Weighted Ensemble
+2026-03-01,ANDAMAN,ทะเลอันดามัน,ปลาอินทรี,Spanish Mackerel,196.06,190.05,202.07,Weighted Ensemble
+2026-04-01,ANDAMAN,ทะเลอันดามัน,ปลาอินทรี,Spanish Mackerel,221.06,214.85,227.27,Weighted Ensemble
+2026-05-01,ANDAMAN,ทะเลอันดามัน,ปลาอินทรี,Spanish Mackerel,231.4,224.99,237.8,Weighted Ensemble
+2026-06-01,ANDAMAN,ทะเลอันดามัน,ปลาอินทรี,Spanish Mackerel,241.99,235.4,248.58,Weighted Ensemble
 2026-01-01,ANDAMAN,ทะเลอันดามัน,ปูม้า,Blue Swimming Crab,254.02,247.02,261.02,Holt-Winters
 2026-02-01,ANDAMAN,ทะเลอันดามัน,ปูม้า,Blue Swimming Crab,247.52,240.07,254.96,Holt-Winters
 2026-03-01,ANDAMAN,ทะเลอันดามัน,ปูม้า,Blue Swimming Crab,242.19,234.32,250.05,Holt-Winters
-2026-04-01,ANDAMAN,ทะเลอันดามัน,ปูม้า,Blue Swimming Crab,272.04,263.78,280.3,Holt-Winters
+2026-04-01,ANDAMAN,ทะเลอันดามัน,ปูม้า,Blue Swimming Crab,272.03,263.77,280.29,Holt-Winters
 2026-05-01,ANDAMAN,ทะเลอันดามัน,ปูม้า,Blue Swimming Crab,284.06,275.42,292.7,Holt-Winters
-2026-06-01,ANDAMAN,ทะเลอันดามัน,ปูม้า,Blue Swimming Crab,297.93,288.93,306.93,Holt-Winters
-2026-01-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,กุ้งแชบ๊วย,Banana Shrimp,336.76,318.81,354.71,Holt-Winters
-2026-02-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,กุ้งแชบ๊วย,Banana Shrimp,350.31,331.22,369.39,Holt-Winters
-2026-03-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,กุ้งแชบ๊วย,Banana Shrimp,356.18,336.03,376.34,Holt-Winters
+2026-06-01,ANDAMAN,ทะเลอันดามัน,ปูม้า,Blue Swimming Crab,297.92,288.92,306.93,Holt-Winters
+2026-01-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,กุ้งแชบ๊วย,Banana Shrimp,336.81,318.86,354.76,Holt-Winters
+2026-02-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,กุ้งแชบ๊วย,Banana Shrimp,350.33,331.25,369.42,Holt-Winters
+2026-03-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,กุ้งแชบ๊วย,Banana Shrimp,356.2,336.04,376.35,Holt-Winters
 2026-04-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,กุ้งแชบ๊วย,Banana Shrimp,358.89,337.72,380.06,Holt-Winters
-2026-05-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,กุ้งแชบ๊วย,Banana Shrimp,314.26,292.12,336.4,Holt-Winters
-2026-06-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,กุ้งแชบ๊วย,Banana Shrimp,314.86,291.79,337.93,Holt-Winters
-2026-01-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทรายแดง,Threadfin Bream,82.95,79.98,85.91,Random Forest (Exog)
-2026-02-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทรายแดง,Threadfin Bream,86.09,82.95,89.23,Random Forest (Exog)
-2026-03-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทรายแดง,Threadfin Bream,86.37,83.06,89.68,Random Forest (Exog)
-2026-04-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทรายแดง,Threadfin Bream,86.84,83.38,90.31,Random Forest (Exog)
-2026-05-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทรายแดง,Threadfin Bream,69.58,65.96,73.2,Random Forest (Exog)
-2026-06-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทรายแดง,Threadfin Bream,72.93,69.16,76.69,Random Forest (Exog)
-2026-01-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทู,Indo-Pacific Mackerel,106.18,98.92,113.45,Weighted Ensemble
-2026-02-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทู,Indo-Pacific Mackerel,133.22,125.52,140.91,Weighted Ensemble
-2026-03-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทู,Indo-Pacific Mackerel,134.23,126.25,142.21,Weighted Ensemble
-2026-04-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทู,Indo-Pacific Mackerel,136.27,128.05,144.48,Weighted Ensemble
-2026-05-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทู,Indo-Pacific Mackerel,102.23,93.8,110.67,Weighted Ensemble
-2026-06-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทู,Indo-Pacific Mackerel,90.16,81.51,98.8,Weighted Ensemble
-2026-01-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาหมึกกล้วย,Squid,224.32,216.76,231.89,Random Forest (Exog)
-2026-02-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาหมึกกล้วย,Squid,223.45,215.44,231.47,Random Forest (Exog)
-2026-03-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาหมึกกล้วย,Squid,207.61,199.17,216.05,Random Forest (Exog)
-2026-04-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาหมึกกล้วย,Squid,210.39,201.54,219.23,Random Forest (Exog)
-2026-05-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาหมึกกล้วย,Squid,174.33,165.1,183.57,Random Forest (Exog)
-2026-06-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาหมึกกล้วย,Squid,175.63,166.02,185.24,Random Forest (Exog)
-2026-01-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาอินทรี,Spanish Mackerel,219.87,211.23,228.52,Holt-Winters
+2026-05-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,กุ้งแชบ๊วย,Banana Shrimp,314.24,292.09,336.38,Holt-Winters
+2026-06-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,กุ้งแชบ๊วย,Banana Shrimp,314.84,291.76,337.91,Holt-Winters
+2026-01-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทรายแดง,Threadfin Bream,83.37,80.41,86.34,Random Forest (Exog)
+2026-02-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทรายแดง,Threadfin Bream,86.66,83.52,89.8,Random Forest (Exog)
+2026-03-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทรายแดง,Threadfin Bream,87.14,83.83,90.45,Random Forest (Exog)
+2026-04-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทรายแดง,Threadfin Bream,87.4,83.94,90.87,Random Forest (Exog)
+2026-05-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทรายแดง,Threadfin Bream,69.63,66.0,73.25,Random Forest (Exog)
+2026-06-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทรายแดง,Threadfin Bream,72.79,69.03,76.56,Random Forest (Exog)
+2026-01-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทู,Indo-Pacific Mackerel,119.35,112.08,126.61,Weighted Ensemble
+2026-02-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทู,Indo-Pacific Mackerel,146.41,138.72,154.1,Weighted Ensemble
+2026-03-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทู,Indo-Pacific Mackerel,147.45,139.47,155.43,Weighted Ensemble
+2026-04-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทู,Indo-Pacific Mackerel,149.48,141.27,157.7,Weighted Ensemble
+2026-05-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทู,Indo-Pacific Mackerel,115.35,106.92,123.79,Weighted Ensemble
+2026-06-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาทู,Indo-Pacific Mackerel,103.24,94.6,111.89,Weighted Ensemble
+2026-01-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาหมึกกล้วย,Squid,224.18,216.61,231.74,Random Forest (Exog)
+2026-02-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาหมึกกล้วย,Squid,223.36,215.34,231.37,Random Forest (Exog)
+2026-03-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาหมึกกล้วย,Squid,207.52,199.08,215.97,Random Forest (Exog)
+2026-04-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาหมึกกล้วย,Squid,210.27,201.42,219.12,Random Forest (Exog)
+2026-05-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาหมึกกล้วย,Squid,175.09,165.85,184.32,Random Forest (Exog)
+2026-06-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาหมึกกล้วย,Squid,176.35,166.74,185.96,Random Forest (Exog)
+2026-01-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาอินทรี,Spanish Mackerel,219.85,211.21,228.5,Holt-Winters
 2026-02-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาอินทรี,Spanish Mackerel,235.62,226.43,244.81,Holt-Winters
 2026-03-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาอินทรี,Spanish Mackerel,238.53,228.82,248.24,Holt-Winters
-2026-04-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาอินทรี,Spanish Mackerel,244.89,234.69,255.08,Holt-Winters
-2026-05-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาอินทรี,Spanish Mackerel,200.11,189.44,210.77,Holt-Winters
-2026-06-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาอินทรี,Spanish Mackerel,199.28,188.17,210.4,Holt-Winters
-2026-01-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปูม้า,Blue Swimming Crab,265.14,253.26,277.02,Random Forest (Exog)
-2026-02-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปูม้า,Blue Swimming Crab,282.74,270.16,295.33,Random Forest (Exog)
-2026-03-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปูม้า,Blue Swimming Crab,284.19,270.94,297.45,Random Forest (Exog)
-2026-04-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปูม้า,Blue Swimming Crab,287.42,273.53,301.32,Random Forest (Exog)
-2026-05-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปูม้า,Blue Swimming Crab,264.36,249.85,278.86,Random Forest (Exog)
-2026-06-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปูม้า,Blue Swimming Crab,263.94,248.85,279.03,Random Forest (Exog)
+2026-04-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาอินทรี,Spanish Mackerel,244.86,234.67,255.06,Holt-Winters
+2026-05-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาอินทรี,Spanish Mackerel,200.1,189.44,210.77,Holt-Winters
+2026-06-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปลาอินทรี,Spanish Mackerel,199.28,188.17,210.39,Holt-Winters
+2026-01-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปูม้า,Blue Swimming Crab,265.17,253.28,277.05,Random Forest (Exog)
+2026-02-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปูม้า,Blue Swimming Crab,283.97,271.37,296.57,Random Forest (Exog)
+2026-03-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปูม้า,Blue Swimming Crab,285.43,272.16,298.7,Random Forest (Exog)
+2026-04-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปูม้า,Blue Swimming Crab,289.01,275.1,302.92,Random Forest (Exog)
+2026-05-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปูม้า,Blue Swimming Crab,264.23,249.71,278.75,Random Forest (Exog)
+2026-06-01,CENTRAL_LOWER_GULF,อ่าวไทยตอนกลางและตอนล่าง,ปูม้า,Blue Swimming Crab,262.32,247.21,277.42,Random Forest (Exog)
 2026-01-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,กุ้งแชบ๊วย,Banana Shrimp,289.57,282.71,296.42,Holt-Winters
 2026-02-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,กุ้งแชบ๊วย,Banana Shrimp,304.17,296.88,311.46,Holt-Winters
 2026-03-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,กุ้งแชบ๊วย,Banana Shrimp,318.47,310.77,326.16,Holt-Winters
 2026-04-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,กุ้งแชบ๊วย,Banana Shrimp,327.45,319.37,335.54,Holt-Winters
 2026-05-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,กุ้งแชบ๊วย,Banana Shrimp,331.92,323.47,340.38,Holt-Winters
 2026-06-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,กุ้งแชบ๊วย,Banana Shrimp,328.84,320.03,337.65,Holt-Winters
-2026-01-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทรายแดง,Threadfin Bream,73.6,71.46,75.75,Weighted Ensemble
-2026-02-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทรายแดง,Threadfin Bream,76.15,73.89,78.41,Weighted Ensemble
-2026-03-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทรายแดง,Threadfin Bream,80.39,78.02,82.76,Weighted Ensemble
-2026-04-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทรายแดง,Threadfin Bream,82.7,80.23,85.17,Weighted Ensemble
-2026-05-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทรายแดง,Threadfin Bream,83.0,80.43,85.57,Weighted Ensemble
-2026-06-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทรายแดง,Threadfin Bream,82.51,79.85,85.17,Weighted Ensemble
-2026-01-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทู,Indo-Pacific Mackerel,94.01,91.36,96.67,Weighted Ensemble
-2026-02-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทู,Indo-Pacific Mackerel,99.86,97.09,102.64,Weighted Ensemble
-2026-03-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทู,Indo-Pacific Mackerel,104.1,101.21,106.99,Weighted Ensemble
-2026-04-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทู,Indo-Pacific Mackerel,106.23,103.23,109.23,Weighted Ensemble
-2026-05-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทู,Indo-Pacific Mackerel,107.89,104.79,110.99,Weighted Ensemble
-2026-06-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทู,Indo-Pacific Mackerel,106.74,103.53,109.94,Weighted Ensemble
-2026-01-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาหมึกกล้วย,Squid,184.45,177.38,191.52,Random Forest (Exog)
-2026-02-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาหมึกกล้วย,Squid,187.13,179.64,194.62,Random Forest (Exog)
-2026-03-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาหมึกกล้วย,Squid,197.87,189.98,205.76,Random Forest (Exog)
-2026-04-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาหมึกกล้วย,Squid,200.49,192.22,208.76,Random Forest (Exog)
-2026-05-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาหมึกกล้วย,Squid,204.89,196.26,213.52,Random Forest (Exog)
-2026-06-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาหมึกกล้วย,Squid,205.46,196.48,214.44,Random Forest (Exog)
-2026-01-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาอินทรี,Spanish Mackerel,193.68,187.62,199.74,Weighted Ensemble
-2026-02-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาอินทรี,Spanish Mackerel,206.93,200.62,213.23,Weighted Ensemble
-2026-03-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาอินทรี,Spanish Mackerel,214.49,207.96,221.03,Weighted Ensemble
-2026-04-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาอินทรี,Spanish Mackerel,221.58,214.82,228.34,Weighted Ensemble
-2026-05-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาอินทรี,Spanish Mackerel,221.66,214.69,228.63,Weighted Ensemble
-2026-06-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาอินทรี,Spanish Mackerel,220.43,213.26,227.6,Weighted Ensemble
-2026-01-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปูม้า,Blue Swimming Crab,240.33,232.52,248.13,Weighted Ensemble
-2026-02-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปูม้า,Blue Swimming Crab,253.57,245.18,261.95,Weighted Ensemble
-2026-03-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปูม้า,Blue Swimming Crab,267.8,258.69,276.91,Weighted Ensemble
-2026-04-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปูม้า,Blue Swimming Crab,272.32,262.65,281.99,Weighted Ensemble
-2026-05-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปูม้า,Blue Swimming Crab,276.93,266.68,287.17,Weighted Ensemble
-2026-06-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปูม้า,Blue Swimming Crab,273.18,262.43,283.94,Weighted Ensemble
-2026-01-01,UPPER_GULF,อ่าวไทยตอนบน,กุ้งแชบ๊วย,Banana Shrimp,302.18,291.15,313.21,Random Forest (Exog)
-2026-02-01,UPPER_GULF,อ่าวไทยตอนบน,กุ้งแชบ๊วย,Banana Shrimp,304.19,292.5,315.88,Random Forest (Exog)
-2026-03-01,UPPER_GULF,อ่าวไทยตอนบน,กุ้งแชบ๊วย,Banana Shrimp,315.57,303.26,327.88,Random Forest (Exog)
-2026-04-01,UPPER_GULF,อ่าวไทยตอนบน,กุ้งแชบ๊วย,Banana Shrimp,314.86,301.96,327.76,Random Forest (Exog)
-2026-05-01,UPPER_GULF,อ่าวไทยตอนบน,กุ้งแชบ๊วย,Banana Shrimp,302.47,289.0,315.94,Random Forest (Exog)
-2026-06-01,UPPER_GULF,อ่าวไทยตอนบน,กุ้งแชบ๊วย,Banana Shrimp,301.16,287.14,315.17,Random Forest (Exog)
+2026-01-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทรายแดง,Threadfin Bream,73.39,71.25,75.54,Weighted Ensemble
+2026-02-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทรายแดง,Threadfin Bream,75.95,73.69,78.21,Weighted Ensemble
+2026-03-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทรายแดง,Threadfin Bream,80.24,77.88,82.61,Weighted Ensemble
+2026-04-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทรายแดง,Threadfin Bream,82.53,80.06,85.0,Weighted Ensemble
+2026-05-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทรายแดง,Threadfin Bream,82.84,80.27,85.41,Weighted Ensemble
+2026-06-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทรายแดง,Threadfin Bream,82.35,79.69,85.02,Weighted Ensemble
+2026-01-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทู,Indo-Pacific Mackerel,98.19,95.54,100.84,Weighted Ensemble
+2026-02-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทู,Indo-Pacific Mackerel,104.06,101.28,106.84,Weighted Ensemble
+2026-03-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทู,Indo-Pacific Mackerel,108.28,105.4,111.17,Weighted Ensemble
+2026-04-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทู,Indo-Pacific Mackerel,110.41,107.41,113.4,Weighted Ensemble
+2026-05-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทู,Indo-Pacific Mackerel,112.08,108.98,115.18,Weighted Ensemble
+2026-06-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาทู,Indo-Pacific Mackerel,110.92,107.72,114.12,Weighted Ensemble
+2026-01-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาหมึกกล้วย,Squid,184.49,177.42,191.56,Random Forest (Exog)
+2026-02-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาหมึกกล้วย,Squid,187.17,179.68,194.66,Random Forest (Exog)
+2026-03-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาหมึกกล้วย,Squid,197.91,190.03,205.8,Random Forest (Exog)
+2026-04-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาหมึกกล้วย,Squid,200.51,192.24,208.78,Random Forest (Exog)
+2026-05-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาหมึกกล้วย,Squid,204.89,196.25,213.52,Random Forest (Exog)
+2026-06-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาหมึกกล้วย,Squid,205.45,196.47,214.43,Random Forest (Exog)
+2026-01-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาอินทรี,Spanish Mackerel,192.64,186.58,198.7,Weighted Ensemble
+2026-02-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาอินทรี,Spanish Mackerel,205.91,199.61,212.22,Weighted Ensemble
+2026-03-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาอินทรี,Spanish Mackerel,213.46,206.92,220.0,Weighted Ensemble
+2026-04-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาอินทรี,Spanish Mackerel,220.57,213.81,227.33,Weighted Ensemble
+2026-05-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาอินทรี,Spanish Mackerel,220.65,213.68,227.61,Weighted Ensemble
+2026-06-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปลาอินทรี,Spanish Mackerel,219.41,212.24,226.58,Weighted Ensemble
+2026-01-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปูม้า,Blue Swimming Crab,240.47,232.67,248.27,Weighted Ensemble
+2026-02-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปูม้า,Blue Swimming Crab,253.72,245.33,262.1,Weighted Ensemble
+2026-03-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปูม้า,Blue Swimming Crab,268.07,258.96,277.18,Weighted Ensemble
+2026-04-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปูม้า,Blue Swimming Crab,272.58,262.91,282.25,Weighted Ensemble
+2026-05-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปูม้า,Blue Swimming Crab,277.13,266.89,287.37,Weighted Ensemble
+2026-06-01,EASTERN_GULF,อ่าวไทยฝั่งตะวันออก,ปูม้า,Blue Swimming Crab,273.45,262.69,284.2,Weighted Ensemble
+2026-01-01,UPPER_GULF,อ่าวไทยตอนบน,กุ้งแชบ๊วย,Banana Shrimp,301.65,290.62,312.68,Random Forest (Exog)
+2026-02-01,UPPER_GULF,อ่าวไทยตอนบน,กุ้งแชบ๊วย,Banana Shrimp,303.66,291.97,315.35,Random Forest (Exog)
+2026-03-01,UPPER_GULF,อ่าวไทยตอนบน,กุ้งแชบ๊วย,Banana Shrimp,314.3,301.99,326.61,Random Forest (Exog)
+2026-04-01,UPPER_GULF,อ่าวไทยตอนบน,กุ้งแชบ๊วย,Banana Shrimp,313.52,300.62,326.43,Random Forest (Exog)
+2026-05-01,UPPER_GULF,อ่าวไทยตอนบน,กุ้งแชบ๊วย,Banana Shrimp,302.02,288.55,315.49,Random Forest (Exog)
+2026-06-01,UPPER_GULF,อ่าวไทยตอนบน,กุ้งแชบ๊วย,Banana Shrimp,300.73,286.71,314.74,Random Forest (Exog)
 2026-01-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทรายแดง,Threadfin Bream,76.4,72.29,80.52,Holt-Winters
 2026-02-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทรายแดง,Threadfin Bream,77.44,73.06,81.82,Holt-Winters
 2026-03-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทรายแดง,Threadfin Bream,78.38,73.76,83.01,Holt-Winters
 2026-04-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทรายแดง,Threadfin Bream,80.04,75.18,84.9,Holt-Winters
 2026-05-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทรายแดง,Threadfin Bream,71.3,66.22,76.39,Holt-Winters
 2026-06-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทรายแดง,Threadfin Bream,70.87,65.57,76.16,Holt-Winters
-2026-01-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทู,Indo-Pacific Mackerel,98.14,92.38,103.89,Weighted Ensemble
-2026-02-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทู,Indo-Pacific Mackerel,119.31,113.22,125.39,Weighted Ensemble
-2026-03-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทู,Indo-Pacific Mackerel,121.51,115.18,127.84,Weighted Ensemble
-2026-04-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทู,Indo-Pacific Mackerel,121.93,115.39,128.47,Weighted Ensemble
-2026-05-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทู,Indo-Pacific Mackerel,101.87,95.12,108.62,Weighted Ensemble
-2026-06-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทู,Indo-Pacific Mackerel,92.81,85.86,99.75,Weighted Ensemble
-2026-01-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาหมึกกล้วย,Squid,202.34,194.89,209.79,Random Forest (Exog)
-2026-02-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาหมึกกล้วย,Squid,199.96,192.07,207.85,Random Forest (Exog)
-2026-03-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาหมึกกล้วย,Squid,175.28,166.97,183.59,Random Forest (Exog)
-2026-04-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาหมึกกล้วย,Squid,174.79,166.08,183.5,Random Forest (Exog)
-2026-05-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาหมึกกล้วย,Squid,173.15,164.05,182.24,Random Forest (Exog)
-2026-06-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาหมึกกล้วย,Squid,174.05,164.59,183.52,Random Forest (Exog)
-2026-01-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาอินทรี,Spanish Mackerel,203.75,193.8,213.7,Weighted Ensemble
-2026-02-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาอินทรี,Spanish Mackerel,208.29,197.98,218.6,Weighted Ensemble
-2026-03-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาอินทรี,Spanish Mackerel,209.03,198.38,219.68,Weighted Ensemble
-2026-04-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาอินทรี,Spanish Mackerel,212.59,201.62,223.56,Weighted Ensemble
-2026-05-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาอินทรี,Spanish Mackerel,200.73,189.45,212.0,Weighted Ensemble
-2026-06-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาอินทรี,Spanish Mackerel,195.49,183.93,207.06,Weighted Ensemble
-2026-01-01,UPPER_GULF,อ่าวไทยตอนบน,ปูม้า,Blue Swimming Crab,246.88,237.72,256.04,Random Forest (Exog)
-2026-02-01,UPPER_GULF,อ่าวไทยตอนบน,ปูม้า,Blue Swimming Crab,247.42,237.72,257.13,Random Forest (Exog)
-2026-03-01,UPPER_GULF,อ่าวไทยตอนบน,ปูม้า,Blue Swimming Crab,248.15,237.92,258.37,Random Forest (Exog)
-2026-04-01,UPPER_GULF,อ่าวไทยตอนบน,ปูม้า,Blue Swimming Crab,259.45,248.73,270.16,Random Forest (Exog)
-2026-05-01,UPPER_GULF,อ่าวไทยตอนบน,ปูม้า,Blue Swimming Crab,260.55,249.37,271.73,Random Forest (Exog)
-2026-06-01,UPPER_GULF,อ่าวไทยตอนบน,ปูม้า,Blue Swimming Crab,259.48,247.84,271.11,Random Forest (Exog)
+2026-01-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทู,Indo-Pacific Mackerel,102.62,96.86,108.38,Weighted Ensemble
+2026-02-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทู,Indo-Pacific Mackerel,123.82,117.74,129.91,Weighted Ensemble
+2026-03-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทู,Indo-Pacific Mackerel,126.04,119.71,132.38,Weighted Ensemble
+2026-04-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทู,Indo-Pacific Mackerel,126.46,119.91,133.01,Weighted Ensemble
+2026-05-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทู,Indo-Pacific Mackerel,106.45,99.69,113.2,Weighted Ensemble
+2026-06-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาทู,Indo-Pacific Mackerel,97.25,90.3,104.2,Weighted Ensemble
+2026-01-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาหมึกกล้วย,Squid,202.29,194.85,209.73,Random Forest (Exog)
+2026-02-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาหมึกกล้วย,Squid,199.92,192.03,207.8,Random Forest (Exog)
+2026-03-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาหมึกกล้วย,Squid,175.79,167.49,184.1,Random Forest (Exog)
+2026-04-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาหมึกกล้วย,Squid,175.39,166.68,184.09,Random Forest (Exog)
+2026-05-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาหมึกกล้วย,Squid,173.36,164.27,182.45,Random Forest (Exog)
+2026-06-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาหมึกกล้วย,Squid,174.21,164.76,183.66,Random Forest (Exog)
+2026-01-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาอินทรี,Spanish Mackerel,206.62,196.67,216.57,Weighted Ensemble
+2026-02-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาอินทรี,Spanish Mackerel,211.11,200.8,221.42,Weighted Ensemble
+2026-03-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาอินทรี,Spanish Mackerel,211.86,201.21,222.51,Weighted Ensemble
+2026-04-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาอินทรี,Spanish Mackerel,215.46,204.49,226.43,Weighted Ensemble
+2026-05-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาอินทรี,Spanish Mackerel,203.54,192.26,214.81,Weighted Ensemble
+2026-06-01,UPPER_GULF,อ่าวไทยตอนบน,ปลาอินทรี,Spanish Mackerel,198.26,186.69,209.83,Weighted Ensemble
+2026-01-01,UPPER_GULF,อ่าวไทยตอนบน,ปูม้า,Blue Swimming Crab,247.5,238.34,256.66,Random Forest (Exog)
+2026-02-01,UPPER_GULF,อ่าวไทยตอนบน,ปูม้า,Blue Swimming Crab,248.06,238.35,257.76,Random Forest (Exog)
+2026-03-01,UPPER_GULF,อ่าวไทยตอนบน,ปูม้า,Blue Swimming Crab,249.04,238.81,259.26,Random Forest (Exog)
+2026-04-01,UPPER_GULF,อ่าวไทยตอนบน,ปูม้า,Blue Swimming Crab,259.75,249.03,270.46,Random Forest (Exog)
+2026-05-01,UPPER_GULF,อ่าวไทยตอนบน,ปูม้า,Blue Swimming Crab,260.82,249.63,272.0,Random Forest (Exog)
+2026-06-01,UPPER_GULF,อ่าวไทยตอนบน,ปูม้า,Blue Swimming Crab,259.85,248.22,271.49,Random Forest (Exog)
