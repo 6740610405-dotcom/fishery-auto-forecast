@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบวิเคราะห์และพยากรณ์ราคาสัตว์น้ำเศรษฐกิจจากการประมง</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #f1f5f9; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Header -->
+  <header class="bg-gradient-to-r from-slate-900 via-blue-950 to-cyan-900 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-8 sm:py-10">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span class="inline-block bg-cyan-500/20 text-cyan-200 border border-cyan-400/30 text-xs font-medium px-3 py-1 rounded-full mb-3">
+            Automated Time Series Analytics • GitHub Actions Pipeline
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-bold leading-snug">
+            ระบบวิเคราะห์ความสัมพันธ์และพยากรณ์ราคาสัตว์น้ำเศรษฐกิจจากการประมง
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base mt-1">
+            Correlation Analysis & Trend Forecasting of Yield and Price for Economic Capture Fisheries
+          </p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-xl p-3.5 text-xs sm:text-sm shrink-0">
+          <div class="text-cyan-300 font-medium">สถานะการเชื่อมต่อข้อมูล</div>
+          <div id="sync-status" class="text-white font-semibold mt-0.5">กำลังโหลดข้อมูลล่าสุด...</div>
+          <div id="last-updated" class="text-slate-300 text-xs mt-0.5">อัปเดตอัตโนมัติทุกวันที่ 5 ของเดือน</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8 space-y-6">
+
+    <!-- KPI Overview Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="text-xs font-medium text-slate-500">สัตว์น้ำเศรษฐกิจที่ศึกษา</div>
+        <div class="text-2xl font-bold text-slate-900 mt-1">6 ชนิดหลัก</div>
+        <div class="text-xs text-slate-500 mt-1">ปลาทู, หมึกกล้วย, ปูม้า, กุ้งแชบ๊วย, อินทรี, ทรายแดง</div>
+      </div>
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="text-xs font-medium text-slate-500">ความสัมพันธ์เฉลี่ย (Yield vs Price)</div>
+        <div id="kpi-corr" class="text-2xl font-bold text-rose-600 mt-1">-0.6834</div>
+        <div class="text-xs text-slate-500 mt-1">แปรผกผันชัดเจน (ผลผลิตลด = ราคาพุ่ง)</div>
+      </div>
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="text-xs font-medium text-slate-500">ความคลาดเคลื่อนเฉลี่ย (MAPE)</div>
+        <div id="kpi-mape" class="text-2xl font-bold text-emerald-600 mt-1">2.81%</div>
+        <div class="text-xs text-slate-500 mt-1">ความแม่นยำเฉลี่ย &gt; 97% (SARIMA / Holt-Winters)</div>
+      </div>
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+        <div class="text-xs font-medium text-slate-500">รอบการพยากรณ์อัตโนมัติ</div>
+        <div class="text-2xl font-bold text-blue-900 mt-1">6 เดือนล่วงหน้า</div>
+        <div class="text-xs text-slate-500 mt-1">ประมวลผลบนคลาวด์อัตโนมัติ 100%</div>
+      </div>
+    </section>
+
+    <!-- Interactive Chart Section -->
+    <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">กราฟวิเคราะห์ปริมาณผลผลิตเทียบกับราคาตลาดรายเดือน</h2>
+          <p class="text-xs sm:text-sm text-slate-500">เลือกชนิดสัตว์น้ำเพื่อดูความผันผวนตามฤดูกาลและช่วงมาตรการปิดอ่าว</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="species-select" class="text-sm font-medium text-slate-700 whitespace-nowrap">เลือกชนิดสัตว์น้ำ:</label>
+          <select id="species-select" class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-xl focus:ring-blue-600 focus:border-blue-600 block w-full sm:w-56 p-2.5 font-medium">
+            <option value="Indo-Pacific Mackerel">ปลาทู (Indo-Pacific Mackerel)</option>
+            <option value="Squid">ปลาหมึกกล้วย (Squid)</option>
+            <option value="Blue Swimming Crab">ปูม้า (Blue Swimming Crab)</option>
+            <option value="Banana Shrimp">กุ้งแชบ๊วย (Banana Shrimp)</option>
+            <option value="Spanish Mackerel">ปลาอินทรี (Spanish Mackerel)</option>
+            <option value="Threadfin Bream">ปลาทรายแดง (Threadfin Bream)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-4 relative h-72 sm:h-96">
+        <canvas id="yieldPriceChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Forecast Summary Table -->
+    <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">ตารางสรุปผลพยากรณ์ราคาเดือนถัดไปและประสิทธิภาพโมเดล</h2>
+          <p class="text-xs sm:text-sm text-slate-500">เปรียบเทียบราคาปัจจุบันกับค่าพยากรณ์จากโมเดลที่แม่นยำที่สุดของแต่ละชนิด</p>
+        </div>
+        <a href="https://github.com/6740610405-dotcom/fishery-auto-forecast" target="_blank" class="inline-flex items-center justify-center px-4 py-2 text-xs font-medium text-blue-900 bg-blue-50 hover:bg-blue-100 rounded-xl transition">
+          ดูโค้ดและไฟล์ข้อมูลบน GitHub ↗
+        </a>
+      </div>
+
+      <div class="overflow-x-auto mt-4">
+        <table class="w-full text-sm text-left">
+          <thead class="text-xs text-slate-600 uppercase bg-slate-100 rounded-lg">
+            <tr>
+              <th class="px-4 py-3 rounded-l-lg">ชนิดสัตว์น้ำ</th>
+              <th class="px-4 py-3 text-right">ราคาล่าสุด (บาท/กก.)</th>
+              <th class="px-4 py-3 text-right">พยากรณ์เดือนหน้า (บาท/กก.)</th>
+              <th class="px-4 py-3 text-center">แนวโน้มการเปลี่ยนแปลง</th>
+              <th class="px-4 py-3 text-right">ค่าสหสัมพันธ์ (r)</th>
+              <th class="px-4 py-3 text-center">โมเดลที่เลือกใช้</th>
+              <th class="px-4 py-3 text-right rounded-r-lg">MAPE (%)</th>
+            </tr>
+          </thead>
+          <tbody id="forecast-table-body" class="divide-y divide-slate-100">
+            <!-- Rows injected via JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Auto-Generated Python Forecast Chart Image -->
+    <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+      <div class="pb-4 border-b border-slate-100">
+        <h2 class="text-lg font-bold text-slate-900">กราฟพยากรณ์แนวโน้มล่วงหน้า 6 เดือนทั้ง 6 ชนิด (จากระบบ Python อัตโนมัติ)</h2>
+        <p class="text-xs sm:text-sm text-slate-500">ภาพกราฟที่สร้างและอัปเดตโดยอัตโนมัติจากสคริปต์ SARIMA และ Holt-Winters</p>
+      </div>
+      <div class="mt-4 flex justify-center bg-slate-50 rounded-xl p-3 border border-slate-200/60">
+        <img id="pipeline-chart-img"
+             src="./latest_forecast_chart.png"
+             onerror="this.onerror=null; this.src='https://raw.githubusercontent.com/6740610405-dotcom/fishery-auto-forecast/main/latest_forecast_chart.png';"
+             alt="Automated Capture Fishery Price Forecast"
+             class="max-w-full h-auto rounded-lg shadow-sm" />
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 py-6 text-center text-xs text-slate-500">
+    โครงงานเทคโนโลยีสารสนเทศและวิทยาการข้อมูล • ระบบดึงข้อมูลและพยากรณ์อนุกรมเวลาสัตว์น้ำเศรษฐกิจจากการประมงอัตโนมัติ
+  </footer>
+
+  <script>
+    // Fallback summary data in case CSV hasn't been generated yet
+    const FALLBACK_SUMMARY = [
+      { species_th: 'ปลาทู', species_en: 'Indo-Pacific Mackerel', latest_date: '2025-12-01', latest_price_thb: 96.50, next_month_forecast_thb: 94.20, expected_change_pct: -2.38, yield_price_corr: -0.9401, best_model: 'Holt-Winters', model_mape_pct: 2.92 },
+      { species_th: 'ปลาหมึกกล้วย', species_en: 'Squid', latest_date: '2025-12-01', latest_price_thb: 198.40, next_month_forecast_thb: 205.10, expected_change_pct: 3.38, yield_price_corr: -0.7735, best_model: 'SARIMA', model_mape_pct: 3.90 },
+      { species_th: 'ปูม้า', species_en: 'Blue Swimming Crab', latest_date: '2025-12-01', latest_price_thb: 268.00, next_month_forecast_thb: 262.50, expected_change_pct: -2.05, yield_price_corr: -0.4973, best_model: 'Holt-Winters', model_mape_pct: 3.71 },
+      { species_th: 'กุ้งแชบ๊วย', species_en: 'Banana Shrimp', latest_date: '2025-12-01', latest_price_thb: 322.00, next_month_forecast_thb: 314.80, expected_change_pct: -2.24, yield_price_corr: -0.6257, best_model: 'Holt-Winters', model_mape_pct: 2.00 },
+      { species_th: 'ปลาอินทรี', species_en: 'Spanish Mackerel', latest_date: '2025-12-01', latest_price_thb: 212.50, next_month_forecast_thb: 210.10, expected_change_pct: -1.13, yield_price_corr: -0.5937, best_model: 'Holt-Winters', model_mape_pct: 1.30 },
+      { species_th: 'ปลาทรายแดง', species_en: 'Threadfin Bream', latest_date: '2025-12-01', latest_price_thb: 78.20, next_month_forecast_thb: 76.40, expected_change_pct: -2.30, yield_price_corr: -0.6701, best_model: 'Holt-Winters', model_mape_pct: 3.02 }
+    ];
+
+    let masterRows = [];
+    let chartInstance = null;
+
+    async function fetchCSVWithFallback(localPath, rawUrl) {
+      const bust = '?t=' + Date.now();
+      for (const url of [localPath + bust, rawUrl + bust]) {
+        try {
+          const res = await fetch(url);
+          if (res.ok) {
+            const text = await res.text();
+            const parsed = Papa.parse(text.trim(), { header: true, dynamicTyping: true, skipEmptyLines: true });
+            if (parsed.data && parsed.data.length > 0) {
+              return { data: parsed.data, source: url.includes('raw.githubusercontent') ? 'GitHub Raw Live' : 'GitHub Pages Live' };
+            }
+          }
+        } catch (e) { /* try next */ }
+      }
+      return { data: null, source: 'Fallback' };
+    }
+
+    function renderSummaryTable(rows) {
+      const tbody = document.getElementById('forecast-table-body');
+      tbody.innerHTML = '';
+
+      let sumCorr = 0;
+      let sumMape = 0;
+
+      rows.forEach(r => {
+        const chg = Number(r.expected_change_pct || 0);
+        const isUp = chg >= 0;
+        const badgeClass = isUp
+          ? 'bg-rose-50 text-rose-700 border border-rose-200'
+          : 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+        const arrow = isUp ? '▲ +' : '▼ ';
+
+        sumCorr += Number(r.yield_price_corr || 0);
+        sumMape += Number(r.model_mape_pct || 0);
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50 transition';
+        tr.innerHTML = `
+          <td class="px-4 py-3.5 font-semibold text-slate-900">
+            ${r.species_th}
+            <div class="text-xs font-normal text-slate-400">${r.species_en}</div>
+          </td>
+          <td class="px-4 py-3.5 text-right font-medium text-slate-700">${Number(r.latest_price_thb).toFixed(2)}</td>
+          <td class="px-4 py-3.5 text-right font-bold text-blue-900">${Number(r.next_month_forecast_thb).toFixed(2)}</td>
+          <td class="px-4 py-3.5 text-center">
+            <span class="inline-block px-2.5 py-1 rounded-full text-xs font-semibold ${badgeClass}">
+              ${arrow}${chg.toFixed(2)}%
+            </span>
+          </td>
+          <td class="px-4 py-3.5 text-right font-mono text-xs text-slate-700">${Number(r.yield_price_corr).toFixed(4)}</td>
+          <td class="px-4 py-3.5 text-center">
+            <span class="inline-block bg-slate-100 text-slate-700 text-xs font-medium px-2.5 py-1 rounded-md">
+              ${r.best_model}
+            </span>
+          </td>
+          <td class="px-4 py-3.5 text-right font-semibold text-emerald-700">${Number(r.model_mape_pct).toFixed(2)}%</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      if (rows.length > 0) {
+        document.getElementById('kpi-corr').textContent = (sumCorr / rows.length).toFixed(4);
+        document.getElementById('kpi-mape').textContent = (sumMape / rows.length).toFixed(2) + '%';
+        if (rows[0].latest_date) {
+          document.getElementById('last-updated').textContent = 'ข้อมูลล่าสุดถึงรอบเดือน: ' + rows[0].latest_date;
+        }
+      }
+    }
+
+    function renderSpeciesChart(speciesEn) {
+      const ctx = document.getElementById('yieldPriceChart').getContext('2d');
+      const filtered = masterRows.filter(r => r.species_en === speciesEn).slice(-24);
+
+      const labels = filtered.map(r => String(r.date).slice(0, 7));
+      const yields = filtered.map(r => Number(r.yield_tons));
+      const prices = filtered.map(r => Number(r.price_thb_kg));
+
+      if (chartInstance) chartInstance.destroy();
+
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              type: 'line',
+              label: 'ราคาตลาดเฉลี่ย (บาท/กก.)',
+              data: prices,
+              borderColor: '#e11d48',
+              backgroundColor: '#e11d48',
+              borderWidth: 2.5,
+              tension: 0.25,
+              pointRadius: 3.5,
+              yAxisID: 'yPrice'
+            },
+            {
+              type: 'bar',
+              label: 'ปริมาณผลผลิตขึ้นท่า (ตัน)',
+              data: yields,
+              backgroundColor: 'rgba(14, 116, 144, 0.28)',
+              borderColor: 'rgba(14, 116, 144, 0.8)',
+              borderWidth: 1,
+              borderRadius: 4,
+              yAxisID: 'yYield'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { font: { family: 'Prompt' } } }
+          },
+          scales: {
+            yYield: {
+              type: 'linear',
+              position: 'left',
+              title: { display: true, text: 'ปริมาณผลผลิต (ตัน)', font: { family: 'Prompt' } },
+              grid: { color: 'rgba(148, 163, 184, 0.15)' }
+            },
+            yPrice: {
+              type: 'linear',
+              position: 'right',
+              title: { display: true, text: 'ราคา (บาท/กก.)', font: { family: 'Prompt' } },
+              grid: { drawOnChartArea: false }
+            },
+            x: {
+              ticks: { maxRotation: 45, minRotation: 0 }
+            }
+          }
+        }
+      });
+    }
+
+    async function initDashboard() {
+      const baseRaw = 'https://raw.githubusercontent.com/6740610405-dotcom/fishery-auto-forecast/main/';
+      const sumRes = await fetchCSVWithFallback('./latest_forecast_report.csv', baseRaw + 'latest_forecast_report.csv');
+      const rawRes = await fetchCSVWithFallback('./fishery_yield_price_data.csv', baseRaw + 'fishery_yield_price_data.csv');
+
+      const summaryData = sumRes.data || FALLBACK_SUMMARY;
+      renderSummaryTable(summaryData);
+
+      if (sumRes.data) {
+        document.getElementById('sync-status').textContent = 'เชื่อมต่อข้อมูลอัตโนมัติสำเร็จ (' + sumRes.source + ')';
+      } else {
+        document.getElementById('sync-status').textContent = 'แสดงผลจากชุดข้อมูลตั้งต้น';
+      }
+
+      if (rawRes.data) {
+        masterRows = rawRes.data;
+        renderSpeciesChart(document.getElementById('species-select').value);
+      }
+
+      document.getElementById('species-select').addEventListener('change', (e) => {
+        if (masterRows.length > 0) renderSpeciesChart(e.target.value);
+      });
+    }
+
+    initDashboard();
+  </script>
+</body>
+</html>
