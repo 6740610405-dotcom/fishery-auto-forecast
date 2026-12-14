@@ -1,62 +1,32 @@
-name: Auto Fishery Data & Forecast Pipeline
+name: Update Ocean Pulse Thai Radar
 
 on:
   schedule:
-    - cron: '0 0 * * *'   # ดึงข่าวประมงทุกวัน 07:00 น. (ICT)
-    - cron: '0 2 5 * *'   # รันพยากรณ์เต็มรูปแบบทุกวันที่ 5 ของเดือน 09:00 น. (ICT)
+    # Runs automatically at 06:00 and 18:00 Thailand Time (23:00 and 11:00 UTC)
+    - cron: '0 23,11 * * *'
   workflow_dispatch:
-    inputs:
-      run_mode:
-        description: 'โหมดการรัน (full = พยากรณ์ + ข่าว | news = อัปเดตข่าวอย่างเดียว)'
-        required: true
-        default: 'full'
-        type: choice
-        options:
-          - full
-          - news
 
 permissions:
   contents: write
 
 jobs:
-  run-pipeline:
+  update-radar:
     runs-on: ubuntu-latest
-
     steps:
-      - name: 1. ดึงโค้ดและฐานข้อมูลล่าสุดจาก Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: 2. ติดตั้ง Python 3.11
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: 3. ติดตั้งไลบรารีสำหรับดึงข้อมูล วิเคราะห์ และดึงข่าว
-        run: |
-          python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then
-            pip install -r requirements.txt
-          else
-            pip install pandas numpy scipy matplotlib requests beautifulsoup4 lxml openpyxl statsmodels scikit-learn
-          fi
+      - name: Run Ocean Pulse Fishery Pipeline
+        run: python auto_fishery_pipeline.py
 
-      - name: 4. รันสคริปต์ตามโหมด (news รายวัน หรือ full รายเดือน)
-        env:
-          NOTIFY_WEBHOOK_URL: ${{ secrets.NOTIFY_WEBHOOK_URL }}
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            MODE="${{ github.event.inputs.run_mode }}"
-          elif [ "${{ github.event.schedule }}" = "0 0 * * *" ]; then
-            MODE="news"
-          else
-            MODE="full"
-          fi
-          echo "Running auto_fishery_pipeline.py in mode: $MODE"
-          python auto_fishery_pipeline.py --mode "$MODE"
-
-      - name: 5. บันทึกไฟล์ข้อมูล ประวัติความแม่นยำ กราฟ และข่าวกลับเข้า GitHub อัตโนมัติ
+      - name: Commit and push updated JSON data
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add fishery_yield_price_data.csv latest_forecast_report.csv latest_forecast_timeseries.csv forecast_history_log.csv latest_forecast_chart.png latest_fishery_news.json
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update fishery data, forecast & news" && git push)
+          git add latest_fishery_news.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "🌊 Auto-update Ocean Pulse radar data" && git push)
