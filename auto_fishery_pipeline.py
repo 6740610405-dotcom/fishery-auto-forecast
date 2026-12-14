@@ -1,14 +1,19 @@
 """
-ระบบดึงข้อมูลจริง วิเคราะห์ความสัมพันธ์หลายช่วงเวลา (Time-Lag) และพยากรณ์ราคาสัตว์น้ำเศรษฐกิจอัตโนมัติ
-(Automated Real Fishery Data Ingestion, Statistical Validation & Multi-Model Time Series Forecasting)
+ระบบดึงข้อมูลจริง แบ่งโซนประมงทะเล วิเคราะห์ความสัมพันธ์หลายช่วงเวลา (Time-Lag) และพยากรณ์ราคาสัตว์น้ำอัตโนมัติ
+(Automated Regional Fishery Data Ingestion, Statistical Validation & Multi-Model Time Series Forecasting)
 
-ฟีเจอร์หลักในเวอร์ชันสมบูรณ์ (Production & Thesis Defense Ready):
-1. ดึงข้อมูลจริงจาก Open Data API ภาครัฐ (data.go.th) และลิงก์ไฟล์กรมประมงอัตโนมัติ
-2. เกราะป้องกันข้อมูลผิดพลาด (Data Sanity Check) ตรวจสอบหน่วยและค่าผิดปกติก่อนบันทึกทับฐานข้อมูล
-3. ทดสอบนัยสำคัญทางสถิติ (Pearson r + p-value) และความนิ่งของอนุกรมเวลา (ADF Stationarity Test)
-4. วิเคราะห์ความสัมพันธ์แบบเหลื่อมเวลา (Cross-Correlation: Lag 0, Lag 1, Lag 2 เดือน) และปัจจัยน้ำมันดีเซล
-5. เปรียบเทียบประสิทธิภาพ 3 โมเดล: SARIMA vs Holt-Winters vs Machine Learning (Random Forest)
-6. คำนวณช่วงความเชื่อมั่น 95% (95% CI) และบันทึกประวัติความแม่นยำย้อนหลัง (Forecast History Log)
+ฟีเจอร์หลักในเวอร์ชันแบ่งโซนภูมิภาค (5 Zones x 6 Species):
+1. รองรับการคัดแยกโซนประมงทะเลไทย 5 พื้นที่:
+   - ALL (ภาพรวมทั้งประเทศ)
+   - UPPER_GULF (อ่าวไทยตอนบน: สมุทรสาคร, สมุทรสงคราม, ชลบุรี, เพชรบุรี)
+   - CENTRAL_LOWER_GULF (อ่าวไทยตอนกลางและตอนล่าง: ประจวบฯ, ชุมพร, สุราษฎร์ฯ, นครศรีฯ, สงขลา, ปัตตานี)
+   - ANDAMAN (ทะเลอันดามัน: ระนอง, พังงา, ภูเก็ต, กระบี่, ตรัง, สตูล)
+   - EASTERN_GULF (อ่าวไทยฝั่งตะวันออก: ระยอง, จันทบุรี, ตราด)
+2. ดึงข้อมูลจริงจาก Open Data API ภาครัฐ (data.go.th) และคัดแยกจังหวัดเข้าโซนอัตโนมัติ
+3. เกราะป้องกันข้อมูลผิดพลาด (Data Sanity Check) รายโซนและรายชนิดสัตว์น้ำ
+4. ทดสอบนัยสำคัญทางสถิติ (Pearson r + p-value) และความนิ่งของอนุกรมเวลา (ADF Stationarity Test)
+5. วิเคราะห์ความสัมพันธ์แบบเหลื่อมเวลา (Cross-Correlation: Lag 0, Lag 1, Lag 2 เดือน) และปัจจัยน้ำมันดีเซล
+6. เปรียบเทียบประสิทธิภาพ 3 โมเดล: SARIMA vs Holt-Winters vs Machine Learning (Random Forest) พร้อม 95% CI
 """
 
 import io
@@ -35,9 +40,6 @@ FORECAST_TS_CSV = "latest_forecast_timeseries.csv"
 HISTORY_LOG_CSV = "forecast_history_log.csv"
 CHART_PNG = "latest_forecast_chart.png"
 
-# ==============================================================================
-# ตั้งค่าลิงก์ข้อมูลจริงเพิ่มเติม (หากมีลิงก์ไฟล์ CSV/Excel ตรงจากเว็บกรมประมง สามารถนำมาวางเพิ่มได้)
-# ==============================================================================
 CUSTOM_REAL_DATA_URLS = [
     # ตัวอย่าง: "https://www4.fisheries.go.th/local/file_document/xxxx.xlsx",
 ]
@@ -48,6 +50,46 @@ DATA_GO_TH_KEYWORDS = [
     "ราคาสัตว์น้ำ องค์การสะพานปลา",
     "ปริมาณสัตว์น้ำขึ้นท่า",
 ]
+
+ZONE_INFO = {
+    "ALL": "ภาพรวมทั้งประเทศ",
+    "UPPER_GULF": "อ่าวไทยตอนบน",
+    "CENTRAL_LOWER_GULF": "อ่าวไทยตอนกลางและตอนล่าง",
+    "ANDAMAN": "ทะเลอันดามัน",
+    "EASTERN_GULF": "อ่าวไทยฝั่งตะวันออก",
+}
+
+PROVINCE_TO_ZONE = {
+    # อ่าวไทยตอนบน
+    "สมุทรสาคร": ("UPPER_GULF", "อ่าวไทยตอนบน"),
+    "มหาชัย": ("UPPER_GULF", "อ่าวไทยตอนบน"),
+    "สมุทรสงคราม": ("UPPER_GULF", "อ่าวไทยตอนบน"),
+    "แม่กลอง": ("UPPER_GULF", "อ่าวไทยตอนบน"),
+    "สมุทรปราการ": ("UPPER_GULF", "อ่าวไทยตอนบน"),
+    "กรุงเทพ": ("UPPER_GULF", "อ่าวไทยตอนบน"),
+    "ชลบุรี": ("UPPER_GULF", "อ่าวไทยตอนบน"),
+    "ฉะเชิงเทรา": ("UPPER_GULF", "อ่าวไทยตอนบน"),
+    "เพชรบุรี": ("UPPER_GULF", "อ่าวไทยตอนบน"),
+    # อ่าวไทยตอนกลางและตอนล่าง
+    "ประจวบคีรีขันธ์": ("CENTRAL_LOWER_GULF", "อ่าวไทยตอนกลางและตอนล่าง"),
+    "ชุมพร": ("CENTRAL_LOWER_GULF", "อ่าวไทยตอนกลางและตอนล่าง"),
+    "สุราษฎร์ธานี": ("CENTRAL_LOWER_GULF", "อ่าวไทยตอนกลางและตอนล่าง"),
+    "นครศรีธรรมราช": ("CENTRAL_LOWER_GULF", "อ่าวไทยตอนกลางและตอนล่าง"),
+    "สงขลา": ("CENTRAL_LOWER_GULF", "อ่าวไทยตอนกลางและตอนล่าง"),
+    "ปัตตานี": ("CENTRAL_LOWER_GULF", "อ่าวไทยตอนกลางและตอนล่าง"),
+    "นราธิวาส": ("CENTRAL_LOWER_GULF", "อ่าวไทยตอนกลางและตอนล่าง"),
+    # ทะเลอันดามัน
+    "ระนอง": ("ANDAMAN", "ทะเลอันดามัน"),
+    "พังงา": ("ANDAMAN", "ทะเลอันดามัน"),
+    "ภูเก็ต": ("ANDAMAN", "ทะเลอันดามัน"),
+    "กระบี่": ("ANDAMAN", "ทะเลอันดามัน"),
+    "ตรัง": ("ANDAMAN", "ทะเลอันดามัน"),
+    "สตูล": ("ANDAMAN", "ทะเลอันดามัน"),
+    # อ่าวไทยฝั่งตะวันออก
+    "ระยอง": ("EASTERN_GULF", "อ่าวไทยฝั่งตะวันออก"),
+    "จันทบุรี": ("EASTERN_GULF", "อ่าวไทยฝั่งตะวันออก"),
+    "ตราด": ("EASTERN_GULF", "อ่าวไทยฝั่งตะวันออก"),
+}
 
 TARGET_SPECIES_MAP = [
     {
@@ -109,19 +151,49 @@ THAI_MONTH_MAP = {
     "ธันวาคม": 12, "ธ.ค.": 12, "ธค": 12, "dec": 12, "december": 12,
 }
 
-SEASON_EVENTS = {
+GULF_SEASON_EVENTS = {
     1: "ฤดูท่องเที่ยว/เทศกาลปีใหม่",
     2: "เริ่มปิดอ่าวไทยตอนกลาง (ฤดูวางไข่)",
     3: "ช่วงปิดอ่าวไทยเต็มรูปแบบ",
     4: "ช่วงปิดอ่าวไทย/เทศกาลสงกรานต์",
     5: "เปิดอ่าวไทย/เริ่มมรสุมตะวันตกเฉียงใต้",
-    6: "มรสุมตะวันตกเฉียงใต้ (ฝั่งอันดามันคลื่นแรง)",
+    6: "มรสุมตะวันตกเฉียงใต้",
     7: "ช่วงจับสัตว์น้ำชุกชุม (อ่าวไทย)",
     8: "ช่วงจับสัตว์น้ำชุกชุมสูงสุด",
     9: "ปลายมรสุมตะวันตกเฉียงใต้",
     10: "ช่วงเปลี่ยนผ่านมรสุม",
     11: "เริ่มมรสุมตะวันออกเฉียงเหนือ (อ่าวไทยคลื่นแรง)",
     12: "มรสุมตะวันออกเฉียงเหนือ/เทศกาลส่งท้ายปี",
+}
+
+ANDAMAN_SEASON_EVENTS = {
+    1: "ฤดูท่องเที่ยวอันดามัน/คลื่นลมสงบ (จับสัตว์น้ำได้ดี)",
+    2: "ฤดูแล้งฝั่งอันดามัน (ผลผลิตชุกชุม)",
+    3: "ปลายฤดูแล้งฝั่งอันดามัน",
+    4: "เริ่มปิดอ่าวฝั่งอันดามัน (ฤดูวางไข่)",
+    5: "ปิดอ่าวอันดามัน / เริ่มมรสุมตะวันตกเฉียงใต้",
+    6: "ปิดอ่าวอันดามัน / คลื่นลมแรงฝั่งอันดามัน",
+    7: "มรสุมตะวันตกเฉียงใต้เต็มกำลัง (เรือเล็กงดออกฝั่ง)",
+    8: "มรสุมตะวันตกเฉียงใต้ (อุปทานฝั่งอันดามันลดลง)",
+    9: "ปลายมรสุมตะวันตกเฉียงใต้",
+    10: "ช่วงเปลี่ยนผ่านมรสุมฝั่งอันดามัน",
+    11: "เปิดฤดูท่องเที่ยวอันดามัน / คลื่นลมสงบ",
+    12: "ไฮซีซันท่องเที่ยวอันดามัน (อุปสงค์สูง)",
+}
+
+EASTERN_SEASON_EVENTS = {
+    1: "ฤดูหนาว/คลื่นลมสงบฝั่งตะวันออก",
+    2: "ฤดูจับหมึกและปูม้าอ่าวไทยฝั่งตะวันออก",
+    3: "ฤดูร้อน/ผลผลิตประมงชายฝั่งชุกชุม",
+    4: "เทศกาลสงกรานต์/อุปสงค์ท่องเที่ยวสูง",
+    5: "เริ่มมรสุมตะวันตกเฉียงใต้ฝั่งตะวันออก",
+    6: "มรสุมตะวันตกเฉียงใต้ (คลื่นลมแรงระยอง-ตราด)",
+    7: "มรสุมฝั่งตะวันออก (ผลผลิตลดลง)",
+    8: "มรสุมฝั่งตะวันออก (จับสัตว์น้ำได้น้อย)",
+    9: "ปลายมรสุม/เริ่มฟื้นตัว",
+    10: "ช่วงเปลี่ยนผ่านมรสุม/จับหมึกชุกชุม",
+    11: "ฤดูจับสัตว์น้ำชุกชุมอ่าวไทยฝั่งตะวันออก",
+    12: "ไฮซีซันท่องเที่ยว/เทศกาลส่งท้ายปี",
 }
 
 DIESEL_BENCHMARK_BY_YEAR = {
@@ -135,8 +207,42 @@ DIESEL_BENCHMARK_BY_YEAR = {
 
 
 # ==============================================================================
-# ส่วนที่ 1: ฟังก์ชันแปลงตารางข้อมูลจริงจากหน่วยงานรัฐและเกราะป้องกันข้อมูลเพี้ยน
+# ส่วนที่ 1: ฟังก์ชันคัดแยกโซนประมง แปลงตารางข้อมูลจริง และเกราะป้องกันข้อมูลเพี้ยน
 # ==============================================================================
+def detect_fishing_zone(raw_location_text):
+    if not isinstance(raw_location_text, str):
+        return ("ALL", ZONE_INFO["ALL"])
+    loc = raw_location_text.strip()
+    if "อันดามัน" in loc:
+        return ("ANDAMAN", ZONE_INFO["ANDAMAN"])
+    if "ตะวันออก" in loc:
+        return ("EASTERN_GULF", ZONE_INFO["EASTERN_GULF"])
+    if "ตอนบน" in loc:
+        return ("UPPER_GULF", ZONE_INFO["UPPER_GULF"])
+    if "ตอนกลาง" in loc or "ตอนล่าง" in loc or "อ่าวไทยใต้" in loc:
+        return ("CENTRAL_LOWER_GULF", ZONE_INFO["CENTRAL_LOWER_GULF"])
+    for prov, zone_tuple in PROVINCE_TO_ZONE.items():
+        if prov in loc:
+            return zone_tuple
+    return ("ALL", ZONE_INFO["ALL"])
+
+
+def get_regional_season_context(zone_en, month_num):
+    if zone_en == "ANDAMAN":
+        return ANDAMAN_SEASON_EVENTS.get(month_num, "ฤดูกาลประมงปกติฝั่งอันดามัน")
+    if zone_en == "EASTERN_GULF":
+        return EASTERN_SEASON_EVENTS.get(month_num, "ฤดูกาลประมงปกติฝั่งตะวันออก")
+    return GULF_SEASON_EVENTS.get(month_num, "ฤดูกาลประมงปกติฝั่งอ่าวไทย")
+
+
+def is_regional_closed_season(zone_en, month_num):
+    if zone_en == "ANDAMAN":
+        return 1 if month_num in [4, 5, 6] else 0
+    if zone_en == "EASTERN_GULF":
+        return 1 if month_num in [6, 7, 8] else 0
+    return 1 if month_num in [2, 3, 4] else 0
+
+
 def match_target_species(raw_name):
     if not isinstance(raw_name, str):
         return None
@@ -174,7 +280,7 @@ def parse_ad_year(val):
     return y if 2000 <= y <= 2100 else None
 
 
-def normalize_real_fishery_df(raw_df, source_label="Real Open Data"):
+def normalize_real_fishery_df(raw_df, source_label="Real Open Data", default_zone_text=""):
     if raw_df is None or raw_df.empty:
         return pd.DataFrame()
 
@@ -188,6 +294,10 @@ def normalize_real_fishery_df(raw_df, source_label="Real Open Data"):
     if not sp_col:
         return pd.DataFrame()
 
+    loc_col = next(
+        (c for c in df_work.columns if any(k in c.lower() for k in ["จังหวัด", "ท่าเทียบเรือ", "ท่าเรือ", "ภาค", "โซน", "พื้นที่", "province", "zone", "port", "region"])),
+        None,
+    )
     date_col = next((c for c in df_work.columns if any(k in c.lower() for k in ["date", "วันที่", "ปีเดือน"])), None)
     year_col = next((c for c in df_work.columns if any(k in c.lower() for k in ["ปี", "year", "พ.ศ", "ค.ศ"])), None)
     month_col = next((c for c in df_work.columns if any(k in c.lower() for k in ["เดือน", "month"])), None)
@@ -213,6 +323,9 @@ def normalize_real_fishery_df(raw_df, source_label="Real Open Data"):
         sp_info = match_target_species(str(row.get(sp_col, "")))
         if not sp_info:
             continue
+
+        loc_val = str(row.get(loc_col, "")) if loc_col and pd.notna(row.get(loc_col)) else default_zone_text
+        zone_en, zone_th = detect_fishing_zone(loc_val)
 
         ad_year, month_num = None, None
         if date_col and pd.notna(row.get(date_col)):
@@ -264,13 +377,15 @@ def normalize_real_fishery_df(raw_df, source_label="Real Open Data"):
                 "date": dt_str,
                 "year": ad_year,
                 "month": month_num,
+                "zone_en": zone_en,
+                "zone_th": zone_th,
                 "species_th": sp_info["species_th"],
                 "species_en": sp_info["species_en"],
                 "category": sp_info["category"],
                 "yield_tons": round(y_val, 2) if pd.notna(y_val) else np.nan,
                 "price_thb_kg": round(p_val, 2) if pd.notna(p_val) else np.nan,
                 "total_value_mthb": round((y_val * 1000 * p_val) / 1e6, 2) if (pd.notna(y_val) and pd.notna(p_val)) else np.nan,
-                "seasonal_context": SEASON_EVENTS.get(month_num, "ปกติ"),
+                "seasonal_context": get_regional_season_context(zone_en, month_num),
                 "data_source": source_label,
             }
         )
@@ -280,7 +395,7 @@ def normalize_real_fishery_df(raw_df, source_label="Real Open Data"):
 
     out_df = pd.DataFrame(normalized_rows)
     out_df = (
-        out_df.groupby(["date", "year", "month", "species_th", "species_en", "category", "seasonal_context", "data_source"], as_index=False)
+        out_df.groupby(["date", "year", "month", "zone_en", "zone_th", "species_th", "species_en", "category", "seasonal_context", "data_source"], as_index=False)
         .agg({"yield_tons": "sum", "price_thb_kg": "mean", "total_value_mthb": "sum"})
     )
     out_df["yield_tons"] = out_df["yield_tons"].replace(0, np.nan)
@@ -290,15 +405,13 @@ def normalize_real_fishery_df(raw_df, source_label="Real Open Data"):
 
 def validate_fishery_records(new_df, base_df):
     """
-    เกราะป้องกันข้อมูลเพี้ยน (Data Sanity Check):
-    1. ปฏิเสธค่าติดลบหรือศูนย์ (ราคา <= 0 หรือปริมาณจับ <= 0)
-    2. ปฏิเสธค่าที่ผิดหน่วย (เช่น ราคาสูงกว่าค่ามัธยฐานเดิมเกิน 3.5 เท่า หรือต่ำกว่า 0.2 เท่า)
+    เกราะป้องกันข้อมูลเพี้ยนรายโซนและรายชนิดสัตว์น้ำ (Data Sanity Check)
     """
     if new_df is None or new_df.empty:
         return pd.DataFrame()
 
     medians = (
-        base_df.groupby("species_en")[["yield_tons", "price_thb_kg"]]
+        base_df.groupby(["zone_en", "species_en"])[["yield_tons", "price_thb_kg"]]
         .median()
         .to_dict(orient="index")
     )
@@ -307,6 +420,7 @@ def validate_fishery_records(new_df, base_df):
     rejected_count = 0
 
     for _, row in new_df.iterrows():
+        z_en = row.get("zone_en", "ALL")
         sp = row["species_en"]
         y_val = row.get("yield_tons", np.nan)
         p_val = row.get("price_thb_kg", np.nan)
@@ -315,7 +429,7 @@ def validate_fishery_records(new_df, base_df):
             rejected_count += 1
             continue
 
-        ref = medians.get(sp)
+        ref = medians.get((z_en, sp)) or medians.get(("ALL", sp))
         if ref:
             med_y = ref.get("yield_tons", np.nan)
             med_p = ref.get("price_thb_kg", np.nan)
@@ -381,6 +495,7 @@ def fetch_real_data_from_data_go_th():
             print(f"[API data.go.th] คำค้น '{kw}' -> พบ {len(results)} ชุดข้อมูล")
             for pkg in results:
                 org_name = pkg.get("organization", {}).get("title", "data.go.th")
+                pkg_title = pkg.get("title", "")
                 for res in pkg.get("resources", []):
                     fmt = str(res.get("format", "")).upper()
                     res_url = res.get("url", "").strip()
@@ -388,9 +503,13 @@ def fetch_real_data_from_data_go_th():
                         visited_urls.add(res_url)
                         try:
                             raw_table = download_tabular_file(res_url, fmt)
-                            norm_df = normalize_real_fishery_df(raw_table, source_label=f"Real API ({org_name})")
+                            norm_df = normalize_real_fishery_df(
+                                raw_table,
+                                source_label=f"Real API ({org_name})",
+                                default_zone_text=pkg_title,
+                            )
                             if not norm_df.empty:
-                                print(f"  [SUCCESS] ดึงข้อมูลจริงสำเร็จ {len(norm_df)} แถว จาก: {pkg.get('title')}")
+                                print(f"  [SUCCESS] ดึงข้อมูลจริงสำเร็จ {len(norm_df)} แถว จาก: {pkg_title}")
                                 collected_frames.append(norm_df)
                         except Exception as file_err:
                             print(f"  [Skip] ข้ามไฟล์ที่อ่านไม่ได้ ({res_url}): {file_err}")
@@ -415,6 +534,10 @@ def fetch_real_data_from_data_go_th():
 
 def enrich_exogenous_factors(df):
     df = df.copy()
+    if "zone_en" not in df.columns:
+        df["zone_en"] = "ALL"
+    if "zone_th" not in df.columns:
+        df["zone_th"] = df["zone_en"].map(ZONE_INFO).fillna("ภาพรวมทั้งประเทศ")
     if "diesel_price_thb" not in df.columns:
         df["diesel_price_thb"] = df.apply(
             lambda r: round(
@@ -423,7 +546,10 @@ def enrich_exogenous_factors(df):
             ),
             axis=1,
         )
-    df["is_closed_season"] = df["month"].isin([2, 3, 4]).astype(int)
+    df["is_closed_season"] = df.apply(
+        lambda r: is_regional_closed_season(r["zone_en"], int(r["month"])),
+        axis=1,
+    )
     return df
 
 
@@ -432,6 +558,9 @@ def update_master_dataset():
         raise FileNotFoundError(f"ไม่พบไฟล์ฐานข้อมูลตั้งต้น {MASTER_CSV}")
 
     base_df = pd.read_csv(MASTER_CSV)
+    if "zone_en" not in base_df.columns:
+        base_df["zone_en"] = "ALL"
+        base_df["zone_th"] = ZONE_INFO["ALL"]
     if "data_source" not in base_df.columns:
         base_df["data_source"] = "Baseline Dataset"
 
@@ -446,14 +575,14 @@ def update_master_dataset():
         combined = base_df.copy()
 
     combined["date"] = pd.to_datetime(combined["date"])
-    combined = combined.sort_values(["species_en", "date", "data_source"])
-    combined = combined.drop_duplicates(subset=["date", "species_en"], keep="last")
-    combined = combined.sort_values(["species_en", "date"]).reset_index(drop=True)
+    combined = combined.sort_values(["zone_en", "species_en", "date", "data_source"])
+    combined = combined.drop_duplicates(subset=["date", "zone_en", "species_en"], keep="last")
+    combined = combined.sort_values(["zone_en", "species_en", "date"]).reset_index(drop=True)
 
-    combined["yield_tons"] = combined.groupby("species_en")["yield_tons"].transform(
+    combined["yield_tons"] = combined.groupby(["zone_en", "species_en"])["yield_tons"].transform(
         lambda s: s.interpolate(method="linear").bfill().ffill()
     )
-    combined["price_thb_kg"] = combined.groupby("species_en")["price_thb_kg"].transform(
+    combined["price_thb_kg"] = combined.groupby(["zone_en", "species_en"])["price_thb_kg"].transform(
         lambda s: s.interpolate(method="linear").bfill().ffill()
     )
     combined["total_value_mthb"] = (
@@ -465,19 +594,19 @@ def update_master_dataset():
     combined.to_csv(MASTER_CSV, index=False, encoding="utf-8-sig")
 
     real_count = int(combined["data_source"].astype(str).str.contains("Real").sum())
-    print(f"[Summary] บันทึก {MASTER_CSV} สำเร็จ (รวม {len(combined)} แถว | ข้อมูลจริง {real_count} แถว)")
+    print(f"[Summary] บันทึก {MASTER_CSV} สำเร็จ (รวม {len(combined)} แถว | 5 โซน × 6 ชนิด | ข้อมูลจริง {real_count} แถว)")
     return combined
 
 
 # ==============================================================================
 # ส่วนที่ 3: โมเดล Machine Learning (Random Forest) สำหรับพยากรณ์อนุกรมเวลา
 # ==============================================================================
-def build_ml_features(series_df):
+def build_ml_features(series_df, zone_en="ALL"):
     feat = pd.DataFrame(index=series_df.index)
     feat["t"] = np.arange(len(series_df))
     feat["month_sin"] = np.sin(2 * np.pi * series_df.index.month / 12.0)
     feat["month_cos"] = np.cos(2 * np.pi * series_df.index.month / 12.0)
-    feat["is_closed_season"] = series_df.index.month.isin([2, 3, 4]).astype(int)
+    feat["is_closed_season"] = [is_regional_closed_season(zone_en, m) for m in series_df.index.month]
     feat["lag_1"] = series_df["price_thb_kg"].shift(1)
     feat["lag_2"] = series_df["price_thb_kg"].shift(2)
     feat["lag_12"] = series_df["price_thb_kg"].shift(12)
@@ -485,8 +614,8 @@ def build_ml_features(series_df):
     return feat
 
 
-def forecast_random_forest_recursive(series_df, steps=12):
-    feat_df = build_ml_features(series_df).dropna()
+def forecast_random_forest_recursive(series_df, steps=12, zone_en="ALL"):
+    feat_df = build_ml_features(series_df, zone_en=zone_en).dropna()
     feature_cols = ["t", "month_sin", "month_cos", "is_closed_season", "lag_1", "lag_2", "lag_12"]
     X_train = feat_df[feature_cols]
     y_train = feat_df["target"]
@@ -512,7 +641,7 @@ def forecast_random_forest_recursive(series_df, steps=12):
                     "t": base_t + step_i,
                     "month_sin": np.sin(2 * np.pi * m / 12.0),
                     "month_cos": np.cos(2 * np.pi * m / 12.0),
-                    "is_closed_season": 1 if m in [2, 3, 4] else 0,
+                    "is_closed_season": is_regional_closed_season(zone_en, m),
                     "lag_1": history_prices[-1],
                     "lag_2": history_prices[-2],
                     "lag_12": history_prices[-12],
@@ -537,11 +666,6 @@ def forecast_random_forest_recursive(series_df, steps=12):
 # ส่วนที่ 4: ทดสอบสถิติ (ADF Test + p-value), Cross-Correlation และเปรียบเทียบ 3 โมเดล
 # ==============================================================================
 def run_statistical_diagnostics(sub_df):
-    """
-    คำนวณค่าสถิติสำหรับงานวิจัยและสอบจบ:
-    1. Pearson Correlation (r) และนัยสำคัญทางสถิติ (p-value)
-    2. Augmented Dickey-Fuller (ADF) Stationarity Test ที่ระดับ Level I(0) และ 1st Difference I(1)
-    """
     valid_pair = sub_df[["yield_tons", "price_thb_kg"]].dropna()
     r_val, p_val = pearsonr(valid_pair["yield_tons"], valid_pair["price_thb_kg"])
     sig_label = "Significant (p < 0.05)" if p_val < 0.05 else "Not Significant"
@@ -572,35 +696,41 @@ def run_statistical_diagnostics(sub_df):
     }
 
 
-def generate_thai_advisory(sp_th, pct_change, best_lag, next_month_num):
-    if pct_change >= 4.0:
-        reason = "ผลกระทบช่วงปิดอ่าวไทย/มรสุมทำให้ผลผลิตลดลง" if next_month_num in [2, 3, 4, 11, 12] else "อุปทานสัตว์น้ำมีแนวโน้มตึงตัว"
-        return f"⚠️ ราคาคาดว่าจะพุ่งขึ้น +{pct_change:.1f}% ({reason}) แนะนำวางแผนสำรองสต็อกล่วงหน้า"
-    elif pct_change <= -4.0:
-        return f"✅ ผลผลิตมีแนวโน้มออกสู่ตลาดมากขึ้น ราคาคาดว่าจะปรับลดลง {pct_change:.1f}% เหมาะแก่การจัดซื้อ"
+def generate_thai_advisory(zone_th, zone_en, sp_th, pct_change, best_lag, next_month_num):
+    if pct_change >= 3.5:
+        if zone_en == "ANDAMAN" and next_month_num in [4, 5, 6, 7, 8]:
+            reason = "ผลกระทบช่วงปิดอ่าวฝั่งอันดามันและมรสุมตะวันตกเฉียงใต้"
+        elif zone_en != "ANDAMAN" and next_month_num in [2, 3, 4, 11, 12]:
+            reason = "ผลกระทบช่วงปิดอ่าวไทยหรือมรสุมตะวันออกเฉียงเหนือ"
+        else:
+            reason = "อุปทานในพื้นที่เริ่มตึงตัว"
+        return f"⚠️ [{zone_th}] ราคาคาดว่าจะพุ่งขึ้น +{pct_change:.1f}% ({reason}) แนะนำสำรองสต็อกล่วงหน้า"
+    elif pct_change <= -3.5:
+        return f"✅ [{zone_th}] ผลผลิตออกสู่ตลาดมากขึ้น ราคาคาดว่าจะลดลง {pct_change:.1f}% เหมาะแก่การจัดซื้อ"
     else:
         lag_txt = "เดือนเดียวกันทันที" if best_lag == "Lag 0" else f"เหลื่อมเวลา {best_lag}"
-        return f"ℹ️ ราคาเคลื่อนไหวทรงตัว ({pct_change:+.1f}%) โดยราคาตอบสนองต่อปริมาณจับแบบ{lag_txt}"
+        return f"ℹ️ [{zone_th}] ราคาทรงตัว ({pct_change:+.1f}%) โดยราคาตอบสนองต่อปริมาณจับแบบ{lag_txt}"
 
 
 def update_forecast_history_log(master_df, report_df):
-    """
-    บันทึกประวัติการพยากรณ์ย้อนหลัง (Actual vs. Forecast Log)
-    และอัปเดตผลเทียบราคาจริงอัตโนมัติเมื่อมีข้อมูลเดือนนั้นเข้ามาในระบบ
-    """
     run_ts = datetime.now().strftime("%Y-%m-%d")
     actual_lookup = {
-        (str(r["date"])[:10], r["species_en"]): float(r["price_thb_kg"])
+        (str(r["date"])[:10], r["zone_en"], r["species_en"]): float(r["price_thb_kg"])
         for _, r in master_df.iterrows()
     }
 
     if os.path.exists(HISTORY_LOG_CSV):
         hist_df = pd.read_csv(HISTORY_LOG_CSV)
+        if "zone_en" not in hist_df.columns:
+            hist_df["zone_en"] = "ALL"
+            hist_df["zone_th"] = ZONE_INFO["ALL"]
     else:
         hist_df = pd.DataFrame(
             columns=[
                 "run_date",
                 "target_date",
+                "zone_en",
+                "zone_th",
                 "species_th",
                 "species_en",
                 "best_model",
@@ -613,9 +743,8 @@ def update_forecast_history_log(master_df, report_df):
             ]
         )
 
-    # เติมราคาจริงและคำนวณค่าคลาดเคลื่อนให้กับรายการทำนายในอดีตที่ถึงกำหนดแล้ว
     for idx, row in hist_df.iterrows():
-        key = (str(row["target_date"])[:10], row["species_en"])
+        key = (str(row["target_date"])[:10], row["zone_en"], row["species_en"])
         if key in actual_lookup:
             act_p = actual_lookup[key]
             fc_p = float(row["forecast_price_thb"])
@@ -625,11 +754,10 @@ def update_forecast_history_log(master_df, report_df):
             hist_df.at[idx, "abs_error_thb"] = round(err_thb, 2)
             hist_df.at[idx, "ape_pct"] = round(ape, 2)
 
-    # เพิ่มรายการพยากรณ์ 1 เดือนล่วงหน้าของรอบปัจจุบัน
     new_entries = []
     for _, r in report_df.iterrows():
         next_dt = (pd.to_datetime(r["latest_date"]) + pd.DateOffset(months=1)).strftime("%Y-%m-%d")
-        act_p = actual_lookup.get((next_dt, r["species_en"]), np.nan)
+        act_p = actual_lookup.get((next_dt, r["zone_en"], r["species_en"]), np.nan)
         fc_p = float(r["next_month_forecast_thb"])
         err_thb = round(abs(act_p - fc_p), 2) if pd.notna(act_p) else np.nan
         ape = round((abs(act_p - fc_p) / act_p) * 100.0, 2) if pd.notna(act_p) and act_p > 0 else np.nan
@@ -638,6 +766,8 @@ def update_forecast_history_log(master_df, report_df):
             {
                 "run_date": run_ts,
                 "target_date": next_dt,
+                "zone_en": r["zone_en"],
+                "zone_th": r["zone_th"],
                 "species_th": r["species_th"],
                 "species_en": r["species_en"],
                 "best_model": r["best_model"],
@@ -651,8 +781,8 @@ def update_forecast_history_log(master_df, report_df):
         )
 
     combined_log = pd.concat([hist_df, pd.DataFrame(new_entries)], ignore_index=True)
-    combined_log = combined_log.drop_duplicates(subset=["target_date", "species_en"], keep="last")
-    combined_log = combined_log.sort_values(["target_date", "species_en"]).reset_index(drop=True)
+    combined_log = combined_log.drop_duplicates(subset=["target_date", "zone_en", "species_en"], keep="last")
+    combined_log = combined_log.sort_values(["target_date", "zone_en", "species_en"]).reset_index(drop=True)
     combined_log.to_csv(HISTORY_LOG_CSV, index=False, encoding="utf-8-sig")
     print(f"[History Log] อัปเดตบันทึกประวัติความแม่นยำย้อนหลัง ({HISTORY_LOG_CSV}) เรียบร้อย ({len(combined_log)} รายการ)")
     return combined_log
@@ -661,19 +791,21 @@ def update_forecast_history_log(master_df, report_df):
 def run_automated_analysis(df, forecast_horizon=6):
     df_calc = df.copy()
     df_calc["date"] = pd.to_datetime(df_calc["date"])
+    if "zone_en" not in df_calc.columns:
+        df_calc["zone_en"] = "ALL"
+        df_calc["zone_th"] = ZONE_INFO["ALL"]
 
     report_rows = []
     ts_forecast_rows = []
-    plot_data = {}
+    national_plot_data = {}
 
-    for sp_en, group in df_calc.groupby("species_en", sort=False):
+    for (zone_en, sp_en), group in df_calc.groupby(["zone_en", "species_en"], sort=False):
         sub = group.set_index("date").sort_index()
         sp_th = sub["species_th"].iloc[0]
+        zone_th = sub["zone_th"].iloc[0] if "zone_th" in sub.columns else ZONE_INFO.get(zone_en, zone_en)
 
-        # 1. ทดสอบนัยสำคัญทางสถิติ (p-value) และ ADF Stationarity Test
         stat_diag = run_statistical_diagnostics(sub)
 
-        # 2. วิเคราะห์ความสัมพันธ์หลายช่วงเวลา (Cross-Correlation: Lag 0, Lag 1, Lag 2)
         corr_lag0 = stat_diag["r"]
         corr_lag1 = float(sub["yield_tons"].shift(1).corr(sub["price_thb_kg"]))
         corr_lag2 = float(sub["yield_tons"].shift(2).corr(sub["price_thb_kg"]))
@@ -682,7 +814,6 @@ def run_automated_analysis(df, forecast_horizon=6):
         lags_dict = {"Lag 0": abs(corr_lag0), "Lag 1": abs(corr_lag1), "Lag 2": abs(corr_lag2)}
         best_lag = max(lags_dict, key=lags_dict.get)
 
-        # 3. แบ่งชุดฝึกสอน (Train) และชุดทดสอบ 12 เดือนสุดท้าย (Test)
         train = sub.iloc[:-12]
         test = sub.iloc[-12:]
 
@@ -697,7 +828,7 @@ def run_automated_analysis(df, forecast_horizon=6):
         mape_hw = mean_absolute_percentage_error(test["price_thb_kg"], pred_hw) * 100
 
         # Model 3: Random Forest (Machine Learning)
-        pred_rf, _, _ = forecast_random_forest_recursive(train, steps=12)
+        pred_rf, _, _ = forecast_random_forest_recursive(train, steps=12, zone_en=zone_en)
         mape_rf = mean_absolute_percentage_error(test["price_thb_kg"], pred_rf) * 100
 
         model_scores = {"SARIMA": mape_s, "Holt-Winters": mape_hw, "Random Forest (ML)": mape_rf}
@@ -720,7 +851,7 @@ def run_automated_analysis(df, forecast_horizon=6):
             lower_95 = pd.Series(future_forecast.values - margin, index=future_forecast.index)
             upper_95 = pd.Series(future_forecast.values + margin, index=future_forecast.index)
         else:
-            future_forecast, lower_95, upper_95 = forecast_random_forest_recursive(sub, steps=forecast_horizon)
+            future_forecast, lower_95, upper_95 = forecast_random_forest_recursive(sub, steps=forecast_horizon, zone_en=zone_en)
 
         next_month_price = float(future_forecast.iloc[0])
         next_lower = float(lower_95.iloc[0])
@@ -729,10 +860,12 @@ def run_automated_analysis(df, forecast_horizon=6):
         pct_change = ((next_month_price - current_price) / current_price) * 100
         next_month_num = int(future_forecast.index[0].month)
 
-        advisory_text = generate_thai_advisory(sp_th, pct_change, best_lag, next_month_num)
+        advisory_text = generate_thai_advisory(zone_th, zone_en, sp_th, pct_change, best_lag, next_month_num)
 
         report_rows.append(
             {
+                "zone_en": zone_en,
+                "zone_th": zone_th,
                 "species_th": sp_th,
                 "species_en": sp_en,
                 "latest_date": sub.index[-1].strftime("%Y-%m-%d"),
@@ -765,6 +898,8 @@ def run_automated_analysis(df, forecast_horizon=6):
             ts_forecast_rows.append(
                 {
                     "date": dt_f.strftime("%Y-%m-%d"),
+                    "zone_en": zone_en,
+                    "zone_th": zone_th,
                     "species_th": sp_th,
                     "species_en": sp_en,
                     "forecast_price_thb": round(float(p_f), 2),
@@ -774,7 +909,8 @@ def run_automated_analysis(df, forecast_horizon=6):
                 }
             )
 
-        plot_data[sp_en] = (sub, future_forecast, lower_95, upper_95, best_model_name, best_mape)
+        if zone_en == "ALL":
+            national_plot_data[sp_en] = (sub, future_forecast, lower_95, upper_95, best_model_name, best_mape)
 
     report_df = pd.DataFrame(report_rows)
     report_df.to_csv(FORECAST_CSV, index=False, encoding="utf-8-sig")
@@ -784,8 +920,8 @@ def run_automated_analysis(df, forecast_horizon=6):
 
     update_forecast_history_log(df, report_df)
 
-    print(f"[Forecast] บันทึกรายงานสรุป ({FORECAST_CSV}) และอนุกรมเวลาพยากรณ์ 6 เดือน ({FORECAST_TS_CSV}) เรียบร้อย")
-    return report_df, ts_df, plot_data
+    print(f"[Forecast] บันทึกรายงานสรุป ({FORECAST_CSV}: {len(report_df)} แถว) และอนุกรมเวลาพยากรณ์ ({FORECAST_TS_CSV}: {len(ts_df)} แถว) เรียบร้อย")
+    return report_df, ts_df, national_plot_data
 
 
 # ==============================================================================
@@ -827,7 +963,7 @@ def generate_dashboard_chart(plot_data):
             label="95% Confidence Interval",
         )
         ax.set_title(
-            f"{sp_en} | Best: {model_name} (MAPE: {mape_val:.2f}%)",
+            f"{sp_en} (National) | Best: {model_name} (MAPE: {mape_val:.2f}%)",
             fontsize=11,
             fontweight="bold",
         )
@@ -859,8 +995,9 @@ def send_notification(report_df):
         print("[Notify] ไม่ได้ตั้งค่า NOTIFY_WEBHOOK_URL (ข้ามการส่งแจ้งเตือน)")
         return
 
-    lines = ["📊 **สรุปผลพยากรณ์ราคาสัตว์น้ำประมงประจำเดือน (พร้อมช่วง 95% CI)**"]
-    for _, r in report_df.iterrows():
+    nat_df = report_df[report_df["zone_en"] == "ALL"]
+    lines = ["📊 **สรุปผลพยากรณ์ราคาสัตว์น้ำประมงประจำเดือน (ภาพรวมประเทศ + แบ่ง 5 โซน)**"]
+    for _, r in nat_df.iterrows():
         arrow = "📈" if r["expected_change_pct"] >= 0 else "📉"
         lines.append(
             f"- {r['species_th']}: ปัจจุบัน {r['latest_price_thb']} บ. -> เดือนหน้า {r['next_month_forecast_thb']} บ. "
@@ -875,7 +1012,7 @@ def send_notification(report_df):
 
 
 if __name__ == "__main__":
-    print("=== เริ่มต้นระบบวิเคราะห์ความสัมพันธ์และพยากรณ์ราคาสัตว์น้ำอัตโนมัติ (เวอร์ชันสมบูรณ์) ===")
+    print("=== เริ่มต้นระบบวิเคราะห์ความสัมพันธ์และพยากรณ์ราคาสัตว์น้ำอัตโนมัติ (เวอร์ชันแบ่ง 5 โซนภูมิภาค) ===")
     dataset = update_master_dataset()
     summary_report, ts_forecast_df, charts_info = run_automated_analysis(dataset, forecast_horizon=6)
     generate_dashboard_chart(charts_info)
