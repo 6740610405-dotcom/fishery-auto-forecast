@@ -39,6 +39,23 @@ FORECAST_CSV = "latest_forecast_report.csv"
 FORECAST_TS_CSV = "latest_forecast_timeseries.csv"
 HISTORY_LOG_CSV = "forecast_history_log.csv"
 CHART_PNG = "latest_forecast_chart.png"
+NEWS_JSON = "latest_fishery_news.json"
+
+import argparse
+import hashlib
+import html as html_lib
+import json
+import xml.etree.ElementTree as ET
+from datetime import timezone, timedelta
+from email.utils import parsedate_to_datetime
+from urllib.parse import quote_plus
+
+try:
+    from bs4 import BeautifulSoup
+except ImportError:
+    BeautifulSoup = None
+
+BANGKOK_TZ = timezone(timedelta(hours=7))
 
 CUSTOM_REAL_DATA_URLS = [
     # ตัวอย่าง: "https://www4.fisheries.go.th/local/file_document/xxxx.xlsx",
@@ -1050,10 +1067,270 @@ def send_notification(report_df):
         print(f"[Warning] ส่งแจ้งเตือนไม่สำเร็จ: {e}")
 
 
+# ==============================================================================
+# ส่วนที่ 7: ดึงข่าวประมงไทยอัตโนมัติ (Google News RSS -> latest_fishery_news.json)
+# ==============================================================================
+NEWS_ZONE_KEYWORDS = {
+    "UPPER_GULF": [
+        "อ่าวไทยตอนบน", "รูปตัว ก", "สมุทรสาคร", "แม่กลอง", "สมุทรสงคราม",
+        "สมุทรปราการ", "เพชรบุรี", "ชลบุรี", "บางปะกง", "ตลาดทะเลไทย"
+    ],
+    "CENTRAL_LOWER_GULF": [
+        "อ่าวไทยตอนกลาง", "อ่าวไทยตอนล่าง", "ประจวบคีรีขันธ์", "ชุมพร",
+        "สุราษฎร์ธานี", "นครศรีธรรมราช", "สงขลา", "ปัตตานี", "นราธิวาส", "ปากพนัง"
+    ],
+    "EASTERN_GULF": [
+        "อ่าวไทยฝั่งตะวันออก", "อ่าวไทยตะวันออก", "ระยอง", "จันทบุรี", "ตราด", "สัตหีบ"
+    ],
+    "ANDAMAN": [
+        "อันดามัน", "ระนอง", "พังงา", "ภูเก็ต", "กระบี่", "ตรัง", "สตูล"
+    ],
+}
+
+NEWS_SPECIES_KEYWORDS = {
+    "ปลาทู": ["ปลาทู", "ทูแม่กลอง", "ปลาทูสด"],
+    "ปลาหมึกกล้วย": ["หมึกกล้วย", "ปลาหมึก", "หมึกหอม", "หมึกสาย", "อวนครอบหมึก"],
+    "ปูม้า": ["ปูม้า", "ธนาคารปูม้า", "เนื้อปูม้า"],
+    "กุ้งแชบ๊วย": ["กุ้งแชบ๊วย", "กุ้งทะเล", "กุ้งขาวทะเล"],
+    "ปลาอินทรี": ["ปลาอินทรี", "อินทรีเค็ม"],
+    "ปลาทรายแดง": ["ปลาทรายแดง", "ซูริมิ", "ปลาหน้าดิน"],
+}
+
+NEWS_CATEGORY_RULES = [
+    (
+        "closure_law",
+        "ประกาศปิดอ่าวและกฎหมายประมง",
+        [
+            "ปิดอ่าว", "เปิดอ่าว", "กฎหมายประมง", "กรมประมง", "พรก.ประมง",
+            "วางไข่", "เลี้ยงตัวอ่อน", "เครื่องมือประมง", "PIPO", "VMS", "IUU", "ใบอนุญาตประมง"
+        ],
+    ),
+    (
+        "weather_monsoon",
+        "พยากรณ์อากาศและคลื่นลมมรสุม",
+        [
+            "มรสุม", "คลื่นลมแรง", "พายุ", "อุตุนิยมวิทยา", "เรือเล็กควรงดออกจากฝั่ง",
+            "ฝนตกหนัก", "ลมกระโชก", "คลื่นสูง", "คลื่นสงบ", "หย่อมความกดอากาศต่ำ"
+        ],
+    ),
+    (
+        "market_export",
+        "ตลาดและการส่งออก",
+        [
+            "ส่งออก", "นำเข้า", "ห้องเย็น", "แปรรูป", "ตลาดต่างประเทศ",
+            "ญี่ปุ่น", "ยุโรป", "จีน", "สหรัฐ", "ซูริมิ", "อาหารทะเลแช่แข็ง", "คำสั่งซื้อ"
+        ],
+    ),
+    (
+        "price_cost",
+        "สถานการณ์ราคาและต้นทุนประมง",
+        [
+            "ราคา", "น้ำมันดีเซล", "น้ำมันเขียว", "ต้นทุน", "สะพานปลา", "หน้าท่า",
+            "ขาดตลาด", "แพง", "ถูกลง", "ผลผลิต", "ประมงพื้นบ้าน", "เรือประมง"
+        ],
+    ),
+]
+
+NEWS_PRICE_UP_KW = [
+    "ปิดอ่าว", "คลื่นลมแรง", "งดออกจากฝั่ง", "มรสุม", "พายุ", "น้ำมันแพง",
+    "น้ำมันดีเซล", "น้ำมันเขียว", "ปรับขึ้น", "ต้นทุนเพิ่ม", "ขาดตลาด",
+    "ราคาพุ่ง", "ขยับขึ้น", "ความต้องการสูง", "ส่งออกโต", "เร่งรับซื้อ"
+]
+
+NEWS_PRICE_DOWN_KW = [
+    "เปิดอ่าว", "คลื่นสงบ", "ผลผลิตเพิ่ม", "จับได้มาก", "ล้นตลาด",
+    "ราคาลดลง", "ราคาถูกลง", "ฟื้นตัว", "ออกจับปลาได้เต็มกำลัง", "ชะลอตัว"
+]
+
+NEWS_ALERT_KW = [
+    "เตือน", "ปิดอ่าว", "คลื่นลมแรง", "งดออกจากฝั่ง", "พายุ", "น้ำมันเขียว", "ประกาศ"
+]
+
+GOOGLE_NEWS_QUERIES = [
+    ("closure_law", "กรมประมง ปิดอ่าว OR กฎหมายประมง"),
+    ("weather_monsoon", "คลื่นลมแรง อ่าวไทย OR อันดามัน เรือประมง"),
+    ("price_cost", "ราคา ปลาทู OR ปูม้า OR ปลาหมึก OR กุ้งแชบ๊วย OR น้ำมันเขียวประมง"),
+    ("market_export", "ส่งออก อาหารทะเลไทย OR ห้องเย็น ประมง"),
+]
+
+THAI_SHORT_MONTHS = [
+    "", "ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.",
+    "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."
+]
+
+
+def _format_thai_news_date(dt):
+    local_dt = dt.astimezone(BANGKOK_TZ)
+    be_year = (local_dt.year + 543) % 100
+    return f"{local_dt.day} {THAI_SHORT_MONTHS[local_dt.month]} {be_year:02d}"
+
+
+def _clean_news_html(raw_text):
+    if not raw_text:
+        return ""
+    if BeautifulSoup is not None:
+        text = BeautifulSoup(raw_text, "html.parser").get_text(" ", strip=True)
+    else:
+        text = re.sub(r"<[^>]+>", " ", html_lib.unescape(raw_text))
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def _detect_news_zones(text):
+    matched = [z for z, kws in NEWS_ZONE_KEYWORDS.items() if any(kw in text for kw in kws)]
+    return matched if matched else ["ALL"]
+
+
+def _detect_news_species(text):
+    return [sp for sp, kws in NEWS_SPECIES_KEYWORDS.items() if any(kw in text for kw in kws)]
+
+
+def _classify_news_category(text, default_cat="price_cost"):
+    best_cat, best_label, best_score = default_cat, "สถานการณ์ราคาและต้นทุนประมง", 0
+    for cat_id, cat_label, keywords in NEWS_CATEGORY_RULES:
+        score = sum(1 for kw in keywords if kw in text)
+        if score > best_score:
+            best_cat, best_label, best_score = cat_id, cat_label, score
+        elif cat_id == default_cat and best_score == 0:
+            best_label = cat_label
+    return best_cat, best_label
+
+
+def _detect_news_price_signal(text):
+    up_s = sum(1 for kw in NEWS_PRICE_UP_KW if kw in text)
+    dn_s = sum(1 for kw in NEWS_PRICE_DOWN_KW if kw in text)
+    if up_s > dn_s and up_s > 0:
+        return "UP", "แนวโน้มดันราคาขึ้น"
+    if dn_s > up_s and dn_s > 0:
+        return "DOWN", "ผลผลิตเพิ่ม / กดราคาชะลอ"
+    return "NEUTRAL", "ติดตามสถานการณ์"
+
+
+def _parse_google_rss(xml_bytes, max_items=8):
+    raw_items = []
+    if BeautifulSoup is not None:
+        soup = BeautifulSoup(xml_bytes, "xml")
+        for node in soup.find_all("item")[:max_items]:
+            src_tag = node.find("source")
+            raw_items.append((
+                node.title.get_text(strip=True) if node.title else "",
+                node.link.get_text(strip=True) if node.link else "",
+                node.pubDate.get_text(strip=True) if node.pubDate else "",
+                node.description.get_text(strip=True) if node.description else "",
+                src_tag.get_text(strip=True) if src_tag else "ข่าวประมงไทย",
+            ))
+    else:
+        root = ET.fromstring(xml_bytes)
+        for node in root.findall(".//item")[:max_items]:
+            raw_items.append((
+                (node.findtext("title") or "").strip(),
+                (node.findtext("link") or "").strip(),
+                (node.findtext("pubDate") or "").strip(),
+                (node.findtext("description") or "").strip(),
+                (node.findtext("source") or "ข่าวประมงไทย").strip(),
+            ))
+
+    parsed = []
+    for title_raw, link, pub_raw, desc_raw, source in raw_items:
+        title = re.sub(r"\s+-\s+[^-]+$", "", title_raw).strip() if " - " in title_raw else title_raw
+        summary = _clean_news_html(desc_raw)
+        if not summary or summary == title_raw:
+            summary = f"อัปเดตข่าวสารด้านการประมงจาก {source} ติดตามรายละเอียดฉบับเต็มได้ที่ลิงก์ต้นทาง"
+        elif len(summary) > 220:
+            summary = summary[:217].rstrip() + "..."
+        try:
+            dt = parsedate_to_datetime(pub_raw)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+        except Exception:
+            dt = datetime.now(BANGKOK_TZ)
+        parsed.append({"title": title, "summary": summary, "source": source, "url": link, "dt": dt})
+    return parsed
+
+
+def fetch_fishery_news(output_path=NEWS_JSON, max_total=24):
+    """ดึงข่าวประมงไทยจาก Google News RSS (ฟรี ไม่ใช้ API Key) และบันทึกเป็น JSON"""
+    seen_hashes, collected = set(), []
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; FisheryForecastBot/1.0)"}
+
+    for default_cat, query in GOOGLE_NEWS_QUERIES:
+        url = f"https://news.google.com/rss/search?q={quote_plus(query)}&hl=th&gl=TH&ceid=TH:th"
+        try:
+            resp = requests.get(url, headers=headers, timeout=15)
+            resp.raise_for_status()
+            entries = _parse_google_rss(resp.content, max_items=8)
+        except Exception as exc:
+            print(f"[News Warning] ดึงข่าวไม่สำเร็จ ({query}): {exc}")
+            continue
+
+        for entry in entries:
+            norm_title = re.sub(r"\W+", "", entry["title"].lower())
+            uid = hashlib.md5(norm_title.encode("utf-8")).hexdigest()[:10]
+            if uid in seen_hashes:
+                continue
+            seen_hashes.add(uid)
+
+            full_text = f"{entry['title']} {entry['summary']}"
+            cat_id, cat_label = _classify_news_category(full_text, default_cat=default_cat)
+            sig_code, sig_label = _detect_news_price_signal(full_text)
+
+            collected.append({
+                "id": f"gn-{uid}",
+                "title": entry["title"],
+                "summary": entry["summary"],
+                "source": entry["source"],
+                "published_at": entry["dt"].astimezone(BANGKOK_TZ).isoformat(),
+                "published_display": _format_thai_news_date(entry["dt"]),
+                "url": entry["url"],
+                "category": cat_id,
+                "category_label": cat_label,
+                "zones": _detect_news_zones(full_text),
+                "species": _detect_news_species(full_text),
+                "price_signal": sig_code,
+                "price_signal_label": sig_label,
+                "is_alert": any(kw in entry["title"] for kw in NEWS_ALERT_KW),
+            })
+
+    collected.sort(key=lambda x: x["published_at"], reverse=True)
+    collected = collected[:max_total]
+
+    if not collected and os.path.exists(output_path):
+        print("[News Warning] ไม่พบข่าวใหม่ จึงคงไฟล์ latest_fishery_news.json เดิมไว้")
+        with open(output_path, "r", encoding="utf-8") as f:
+            return json.load(f)
+
+    now_bkk = datetime.now(BANGKOK_TZ)
+    payload = {
+        "updated_at": now_bkk.isoformat(),
+        "updated_display": f"{_format_thai_news_date(now_bkk)} เวลา {now_bkk.strftime('%H:%M')} น.",
+        "source_mode": "Google News RSS (Thai)",
+        "total_items": len(collected),
+        "items": collected,
+    }
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    print(f"[News] บันทึกข่าวประมงล่าสุดจำนวน {len(collected)} รายการลงไฟล์ {output_path}")
+    return payload
+
+
 if __name__ == "__main__":
-    print("=== เริ่มต้นระบบวิเคราะห์ความสัมพันธ์และพยากรณ์ราคาสัตว์น้ำอัตโนมัติ (เวอร์ชันแบ่ง 5 โซนภูมิภาค) ===")
-    dataset = update_master_dataset()
-    summary_report, ts_forecast_df, charts_info = run_automated_analysis(dataset, forecast_horizon=6)
-    generate_dashboard_chart(charts_info)
-    send_notification(summary_report)
-    print("=== เสร็จสิ้นกระบวนการทั้งหมดอัตโนมัติ ===")
+    parser = argparse.ArgumentParser(description="Auto Fishery Forecast & News Pipeline")
+    parser.add_argument(
+        "--mode",
+        choices=["full", "news"],
+        default="full",
+        help="full = รันพยากรณ์เต็มรูปแบบ + ดึงข่าว | news = ดึงข่าวประมงประจำวันอย่างเดียว",
+    )
+    args = parser.parse_args()
+
+    if args.mode == "news":
+        print("=== เริ่มต้นอัปเดตข่าวประมงและประกาศเตือนภัยประจำวัน ===")
+        fetch_fishery_news(NEWS_JSON)
+        print("=== อัปเดตข่าวประมงเสร็จสิ้น ===")
+    else:
+        print("=== เริ่มต้นระบบวิเคราะห์ความสัมพันธ์และพยากรณ์ราคาสัตว์น้ำอัตโนมัติ (เวอร์ชันแบ่ง 5 โซนภูมิภาค) ===")
+        dataset = update_master_dataset()
+        summary_report, ts_forecast_df, charts_info = run_automated_analysis(dataset, forecast_horizon=6)
+        generate_dashboard_chart(charts_info)
+        send_notification(summary_report)
+        fetch_fishery_news(NEWS_JSON)
+        print("=== เสร็จสิ้นกระบวนการทั้งหมดอัตโนมัติ ===")

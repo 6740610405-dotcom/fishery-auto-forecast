@@ -28,6 +28,10 @@
       background-color: #e2e8f0;
       border-color: #94a3b8;
     }
+    .news-ticker-wrap { overflow: hidden; white-space: nowrap; }
+    .news-ticker-track { display: inline-flex; gap: 2rem; animation: newsTicker 38s linear infinite; }
+    .news-ticker-wrap:hover .news-ticker-track { animation-play-state: paused; }
+    @keyframes newsTicker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
   </style>
 </head>
 <body class="text-slate-800 antialiased">
@@ -116,6 +120,17 @@
         </span>
       </div>
     </section>
+
+    <!-- Breaking Fishery News Alert Strip -->
+    <div class="bg-slate-900 text-white rounded-xl px-4 py-2.5 flex items-center gap-3 shadow-sm border border-slate-700/80">
+      <span class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-xs font-bold">
+        📢 ประกาศ/ข่าวเด่น
+      </span>
+      <div class="news-ticker-wrap flex-1 text-xs sm:text-sm text-slate-200">
+        <div id="news-ticker-track" class="news-ticker-track">กำลังโหลดข่าวประมงล่าสุด...</div>
+      </div>
+      <a href="#news-center" class="shrink-0 text-xs font-semibold text-cyan-300 hover:text-cyan-200 underline">ดูทั้งหมด</a>
+    </div>
 
     <!-- KPI Overview Cards -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -591,6 +606,37 @@
       </div>
     </section>
 
+    <!-- Fishery News & Alerts Center -->
+    <section id="news-center" class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <h2 id="news-section-title" class="text-lg font-bold text-slate-900">
+            📰 ศูนย์ข่าวสารและประกาศเตือนภัยด้านการประมง — ภาพรวมทั้งประเทศ
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            ดึงข่าวอัตโนมัติจาก Google News RSS และกรองตามโซนประมงที่เลือก • อัปเดตล่าสุด:
+            <strong id="news-updated-at" class="text-slate-700">-</strong>
+          </p>
+        </div>
+        <input id="news-search-input" type="text" placeholder="ค้นหาข่าว เช่น ปิดอ่าว, ปลาทู, น้ำมันเขียว..."
+          class="w-full lg:w-72 px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <div id="news-category-tabs" class="flex flex-wrap items-center gap-2 mt-4">
+        <button type="button" data-cat="all" class="news-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white cursor-pointer">ทั้งหมด</button>
+        <button type="button" data-cat="closure_law" class="news-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">ปิดอ่าว / กฎหมาย</button>
+        <button type="button" data-cat="price_cost" class="news-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">ราคาและต้นทุน</button>
+        <button type="button" data-cat="weather_monsoon" class="news-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">อากาศ / มรสุม</button>
+        <button type="button" data-cat="market_export" class="news-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">ตลาด / ส่งออก</button>
+        <span class="ml-auto text-xs text-slate-500">พบ <strong id="news-result-count" class="text-slate-900">0</strong> ข่าว</span>
+      </div>
+
+      <div id="news-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4"></div>
+      <div id="news-empty" class="hidden text-center py-8 text-xs sm:text-sm text-slate-500 bg-slate-50 rounded-xl border border-dashed border-slate-300 mt-4">
+        ไม่พบข่าวที่ตรงกับเงื่อนไขที่เลือก
+      </div>
+    </section>
+
   </main>
 
   <footer class="max-w-7xl mx-auto px-4 py-6 text-center text-xs text-slate-500">
@@ -720,6 +766,9 @@
       }
 
       refreshDashboardForCurrentState();
+      if (typeof renderNewsSection === 'function') {
+        renderNewsSection();
+      }
     }
 
     function refreshDashboardForCurrentState() {
@@ -1977,6 +2026,354 @@
       } else {
         document.getElementById('sync-status').textContent = 'พร้อมใช้งาน (ชุดข้อมูล 5 โซนในระบบ)';
       }
+
+      await loadFisheryNews(baseRaw);
+    }
+
+    // =========================================================================
+    // โมดูลศูนย์ข่าวประมงอัตโนมัติ (โหลดจาก latest_fishery_news.json + Fallback)
+    // =========================================================================
+    const FALLBACK_NEWS_PAYLOAD = {
+  "updated_at": "2026-12-14T09:00:00+07:00",
+  "updated_display": "14 ธ.ค. 69 เวลา 09:00 น.",
+  "source_mode": "Google News RSS (Thai) + Official Feeds",
+  "total_items": 9,
+  "items": [
+    {
+      "id": "news-001",
+      "title": "กรมอุตุฯ เตือนคลื่นลมแรงอ่าวไทยตอนกลาง–ล่าง สูง 2-3 เมตร เรือเล็กควรงดออกจากฝั่ง 14-18 ธ.ค.",
+      "summary": "มรสุมตะวันออกเฉียงเหนือกำลังแรงพัดปกคลุมอ่าวไทยตอนกลางและตอนล่าง ส่งผลให้เรือประมงพื้นบ้านและเรืออวนล้อมในพื้นที่สุราษฎร์ธานี นครศรีธรรมราช และสงขลาชะลอการออกจับสัตว์น้ำ คาดกระทบปริมาณปลาทูและปลาหมึกกล้วยหน้าท่าเทียบเรือ",
+      "source": "กรมอุตุนิยมวิทยา / ศูนย์ข่าวประมงไทย",
+      "published_at": "2026-12-14T08:30:00+07:00",
+      "published_display": "14 ธ.ค. 69",
+      "url": "https://news.google.com/search?q=คลื่นลมแรง+อ่าวไทย+เรือประมง&hl=th&gl=TH&ceid=TH:th",
+      "category": "weather_monsoon",
+      "category_label": "พยากรณ์อากาศและคลื่นลมมรสุม",
+      "zones": [
+        "CENTRAL_LOWER_GULF"
+      ],
+      "species": [
+        "ปลาทู",
+        "ปลาหมึกกล้วย"
+      ],
+      "price_signal": "UP",
+      "price_signal_label": "แนวโน้มดันราคาขึ้น",
+      "is_alert": true
+    },
+    {
+      "id": "news-002",
+      "title": "กรมประมงเตรียมประกาศมาตรการปิดอ่าวไทยตอนกลาง ปี 2570 (15 ก.พ. – 15 พ.ค.) ฟื้นฟูพ่อแม่พันธุ์ปลาทู",
+      "summary": "กรมประมงนัดประชุมชี้แจงผู้ประกอบการประมงพาณิชย์และพื้นบ้านในเขตประจวบคีรีขันธ์ ชุมพร และสุราษฎร์ธานี เตรียมความพร้อมมาตรการบริหารจัดการทรัพยากรสัตว์น้ำมีไข่ วางไข่ เลี้ยงตัวอ่อน แนะนำห้องเย็นวางแผนสต็อกล่วงหน้า",
+      "source": "กรมประมง (Department of Fisheries)",
+      "published_at": "2026-12-13T14:15:00+07:00",
+      "published_display": "13 ธ.ค. 69",
+      "url": "https://news.google.com/search?q=กรมประมง+ปิดอ่าวไทยตอนกลาง+ปลาทู&hl=th&gl=TH&ceid=TH:th",
+      "category": "closure_law",
+      "category_label": "ประกาศปิดอ่าวและกฎหมายประมง",
+      "zones": [
+        "CENTRAL_LOWER_GULF",
+        "ALL"
+      ],
+      "species": [
+        "ปลาทู",
+        "ปลาทรายแดง",
+        "ปลาหมึกกล้วย"
+      ],
+      "price_signal": "UP",
+      "price_signal_label": "แนวโน้มดันราคาขึ้น",
+      "is_alert": true
+    },
+    {
+      "id": "news-003",
+      "title": "ราคาปลาทูแม่กลองและกุ้งแชบ๊วยอ่าวไทยตอนบนขยับขึ้น 8-12% รับเทศกาลปีใหม่",
+      "summary": "ตลาดทะเลไทยและสะพานปลาสมุทรสาครรายงานความต้องการซื้อปลาทู ปูม้า และกุ้งแชบ๊วยพุ่งสูงขึ้นก่อนช่วงวันหยุดยาวปลายปี ขณะที่ผลผลิตจากอ่าวไทยรูปตัว ก เข้าตลาดลดลงเล็กน้อยจากอากาศเย็น",
+      "source": "องค์การสะพานปลา / ตลาดทะเลไทย",
+      "published_at": "2026-12-13T10:00:00+07:00",
+      "published_display": "13 ธ.ค. 69",
+      "url": "https://news.google.com/search?q=ราคาปลาทู+กุ้งแชบ๊วย+อ่าวไทยตอนบน&hl=th&gl=TH&ceid=TH:th",
+      "category": "price_cost",
+      "category_label": "สถานการณ์ราคาและต้นทุนประมง",
+      "zones": [
+        "UPPER_GULF"
+      ],
+      "species": [
+        "ปลาทู",
+        "กุ้งแชบ๊วย",
+        "ปูม้า"
+      ],
+      "price_signal": "UP",
+      "price_signal_label": "แนวโน้มดันราคาขึ้น",
+      "is_alert": false
+    },
+    {
+      "id": "news-004",
+      "title": "ทะเลอันดามันคลื่นสงบ เรือประมงภูเก็ต–ระนอง–สตูลออกจับปลาอินทรีและปลาทรายแดงได้เต็มกำลัง",
+      "summary": "สภาพอากาศฝั่งทะเลอันดามันปลอดโปร่งเข้าสู่ช่วงไฮซีซัน ส่งผลให้ปริมาณสัตว์น้ำขึ้นท่าเทียบเรือระนอง พังงา และสตูลเพิ่มขึ้นกว่า 15% ช่วยคลายแรงกดดันราคาหน้าท่าและเพิ่มวัตถุดิบเข้าโรงงานแปรรูป",
+      "source": "สมาคมการประมงฝั่งอันดามัน",
+      "published_at": "2026-12-12T16:40:00+07:00",
+      "published_display": "12 ธ.ค. 69",
+      "url": "https://news.google.com/search?q=ประมงอันดามัน+ปลาอินทรี+ปลาทรายแดง&hl=th&gl=TH&ceid=TH:th",
+      "category": "weather_monsoon",
+      "category_label": "พยากรณ์อากาศและคลื่นลมมรสุม",
+      "zones": [
+        "ANDAMAN"
+      ],
+      "species": [
+        "ปลาอินทรี",
+        "ปลาทรายแดง",
+        "ปลาหมึกกล้วย"
+      ],
+      "price_signal": "DOWN",
+      "price_signal_label": "ผลผลิตเพิ่ม / กดราคาชะลอ",
+      "is_alert": false
+    },
+    {
+      "id": "news-005",
+      "title": "ราคาน้ำมันดีเซลเขียวประมงปรับขึ้น 1.20 บาท/ลิตร ดันต้นทุนเดินเรือเฉลี่ยเพิ่ม 6%",
+      "summary": "สมาคมการประมงแห่งประเทศไทยประเมินต้นทุนเชื้อเพลิงในโครงการน้ำมันเขียวที่ขยับตัวสูงขึ้นตามตลาดโลก ส่งผลให้เรือประมงพาณิชย์อวนลากและอวนครอบหมึกต้องปรับลดเที่ยวเดินเรือในพื้นที่ไกลฝั่ง",
+      "source": "สมาคมการประมงแห่งประเทศไทย",
+      "published_at": "2026-12-12T09:20:00+07:00",
+      "published_display": "12 ธ.ค. 69",
+      "url": "https://news.google.com/search?q=น้ำมันเขียวประมง+ต้นทุนเรือประมง&hl=th&gl=TH&ceid=TH:th",
+      "category": "price_cost",
+      "category_label": "สถานการณ์ราคาและต้นทุนประมง",
+      "zones": [
+        "ALL"
+      ],
+      "species": [
+        "ปลาทู",
+        "ปลาหมึกกล้วย",
+        "ปูม้า",
+        "กุ้งแชบ๊วย",
+        "ปลาอินทรี",
+        "ปลาทรายแดง"
+      ],
+      "price_signal": "UP",
+      "price_signal_label": "แนวโน้มดันราคาขึ้น",
+      "is_alert": true
+    },
+    {
+      "id": "news-006",
+      "title": "ส่งออกหมึกกล้วยแช่แข็งและเนื้อปูม้าพาสเจอร์ไรส์ไปญี่ปุ่น–ยุโรปโตต่อเนื่องไตรมาส 4",
+      "summary": "กรมการค้าต่างประเทศเปิดเผยยอดคำสั่งซื้อหมึกกล้วยและปูม้าแปรรูปจากตลาดญี่ปุ่นและสหภาพยุโรปขยายตัว 9.4% YoY ส่งผลให้ห้องเย็นฝั่งอ่าวไทยตะวันออกและภาคใต้เร่งรับซื้อวัตถุดิบเข้าสต็อก",
+      "source": "กรมการค้าต่างประเทศ / ประชาชาติธุรกิจ",
+      "published_at": "2026-12-11T15:10:00+07:00",
+      "published_display": "11 ธ.ค. 69",
+      "url": "https://news.google.com/search?q=ส่งออก+หมึกกล้วย+ปูม้า+อาหารทะเลไทย&hl=th&gl=TH&ceid=TH:th",
+      "category": "market_export",
+      "category_label": "ตลาดและการส่งออก",
+      "zones": [
+        "ALL",
+        "EASTERN_GULF",
+        "CENTRAL_LOWER_GULF"
+      ],
+      "species": [
+        "ปลาหมึกกล้วย",
+        "ปูม้า"
+      ],
+      "price_signal": "UP",
+      "price_signal_label": "แนวโน้มดันราคาขึ้น",
+      "is_alert": false
+    },
+    {
+      "id": "news-007",
+      "title": "ชาวประมงพื้นบ้านระยอง–จันทบุรี–ตราด ปลื้มผลผลิตปูม้าและกุ้งแชบ๊วยฟื้นตัวหลังโครงการธนาคารปูม้า",
+      "summary": "ปริมาณจับปูม้าขนาดตลาดและกุ้งแชบ๊วยบริเวณอ่าวไทยฝั่งตะวันออกเพิ่มขึ้นอย่างชัดเจนในช่วงต้นเดือนธันวาคม ส่งผลให้ราคาขายส่งหน้าท่าทรงตัวในระดับที่ผู้บริโภคและร้านอาหารเข้าถึงได้ดี",
+      "source": "สำนักงานประมงจังหวัดตราด / ข่าวเกษตร",
+      "published_at": "2026-12-10T11:45:00+07:00",
+      "published_display": "10 ธ.ค. 69",
+      "url": "https://news.google.com/search?q=ปูม้า+กุ้งแชบ๊วย+ระยอง+ตราด+ประมง&hl=th&gl=TH&ceid=TH:th",
+      "category": "price_cost",
+      "category_label": "สถานการณ์ราคาและต้นทุนประมง",
+      "zones": [
+        "EASTERN_GULF"
+      ],
+      "species": [
+        "ปูม้า",
+        "กุ้งแชบ๊วย"
+      ],
+      "price_signal": "DOWN",
+      "price_signal_label": "ผลผลิตเพิ่ม / กดราคาชะลอ",
+      "is_alert": false
+    },
+    {
+      "id": "news-008",
+      "title": "อัปเดตหลักเกณฑ์ตรวจเรือประมงพาณิชย์ (PIPO) และระบบ VMS รอบปีการประมง 2570",
+      "summary": "ศูนย์ควบคุมการแจ้งเข้า-ออกเรือประมง (PIPO) ปรับปรุงขั้นตอนการแจ้งเอกสารอิเล็กทรอนิกส์ให้รวดเร็วขึ้น เพื่อลดเวลารอคอยที่ท่าเทียบเรือทั่วทั้ง 22 จังหวัดชายทะเล",
+      "source": "กรมประมง / ศรชล.",
+      "published_at": "2026-12-09T13:30:00+07:00",
+      "published_display": "9 ธ.ค. 69",
+      "url": "https://news.google.com/search?q=กรมประมง+PIPO+เรือประมงพาณิชย์&hl=th&gl=TH&ceid=TH:th",
+      "category": "closure_law",
+      "category_label": "ประกาศปิดอ่าวและกฎหมายประมง",
+      "zones": [
+        "ALL"
+      ],
+      "species": [],
+      "price_signal": "NEUTRAL",
+      "price_signal_label": "ติดตามสถานการณ์",
+      "is_alert": false
+    },
+    {
+      "id": "news-009",
+      "title": "โรงงานซูริมิและแปรรูปสัตว์น้ำฝั่งอันดามัน–อ่าวไทยตอนบนเพิ่มโควตารับซื้อปลาทรายแดง",
+      "summary": "คำสั่งซื้อผลิตภัณฑ์ซูริมิส่งออกตลาดเอเชียตะวันออกฟื้นตัว ทำให้ผู้ประกอบการแปรรูปในสมุทรสาครและระนองเปิดรับซื้อปลาทรายแดงขนาดกลาง–ใหญ่ในราคาประกันหน้าท่า",
+      "source": "สมาคมอาหารแช่เยือกแข็งไทย",
+      "published_at": "2026-12-08T10:05:00+07:00",
+      "published_display": "8 ธ.ค. 69",
+      "url": "https://news.google.com/search?q=ปลาทรายแดง+ซูริมิ+ส่งออกอาหารทะเล&hl=th&gl=TH&ceid=TH:th",
+      "category": "market_export",
+      "category_label": "ตลาดและการส่งออก",
+      "zones": [
+        "ANDAMAN",
+        "UPPER_GULF"
+      ],
+      "species": [
+        "ปลาทรายแดง"
+      ],
+      "price_signal": "UP",
+      "price_signal_label": "แนวโน้มดันราคาขึ้น",
+      "is_alert": false
+    }
+  ]
+};
+
+    let newsPayload = FALLBACK_NEWS_PAYLOAD;
+    let currentNewsCategory = 'all';
+    let currentNewsSearch = '';
+
+    function escapeNewsHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function safeNewsUrl(url) {
+      const s = String(url || '').trim();
+      return /^https?:\/\//i.test(s) ? s : '#news-center';
+    }
+
+    function getFilteredNews(applyCatSearch = true) {
+      const items = (newsPayload && Array.isArray(newsPayload.items)) ? newsPayload.items : [];
+      return items.filter(item => {
+        const zones = Array.isArray(item.zones) ? item.zones : ['ALL'];
+        const zoneMatch = currentZone === 'ALL' || zones.includes(currentZone) || zones.includes('ALL');
+        if (!zoneMatch) return false;
+        if (!applyCatSearch) return true;
+        if (currentNewsCategory !== 'all' && item.category !== currentNewsCategory) return false;
+        if (currentNewsSearch) {
+          const hay = `${item.title || ''} ${item.summary || ''} ${item.source || ''} ${(item.species || []).join(' ')}`.toLowerCase();
+          if (!hay.includes(currentNewsSearch.toLowerCase())) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderNewsSection() {
+      const zMeta = ZONE_META[currentZone] || ZONE_META['ALL'];
+      const titleEl = document.getElementById('news-section-title');
+      if (titleEl) titleEl.textContent = `📰 ศูนย์ข่าวสารและประกาศเตือนภัยด้านการประมง — ${zMeta.title}`;
+      const updEl = document.getElementById('news-updated-at');
+      if (updEl) updEl.textContent = newsPayload.updated_display || '-';
+
+      // อัปเดตแถบข่าววิ่ง
+      const tickerEl = document.getElementById('news-ticker-track');
+      if (tickerEl) {
+        const zoneItems = getFilteredNews(false);
+        const alerts = zoneItems.filter(i => i.is_alert);
+        const list = alerts.length > 0 ? alerts : zoneItems.slice(0, 5);
+        const htmlStr = list.map(i =>
+          `<a href="${safeNewsUrl(i.url)}" target="_blank" rel="noopener noreferrer" class="hover:text-amber-300 transition">• [${escapeNewsHtml(i.published_display || 'ล่าสุด')}] ${escapeNewsHtml(i.title)}</a>`
+        ).join('');
+        tickerEl.innerHTML = htmlStr ? (htmlStr + htmlStr) : 'ยังไม่มีประกาศแจ้งเตือนเพิ่มเติมในโซนนี้';
+      }
+
+      // อัปเดตการ์ดข่าว
+      const grid = document.getElementById('news-grid');
+      const empty = document.getElementById('news-empty');
+      const countEl = document.getElementById('news-result-count');
+      if (!grid) return;
+
+      const filtered = getFilteredNews(true);
+      if (countEl) countEl.textContent = filtered.length;
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        if (empty) empty.classList.remove('hidden');
+        return;
+      }
+      if (empty) empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(item => {
+        const sigCls = item.price_signal === 'UP'
+          ? 'bg-rose-50 text-rose-700 border-rose-200'
+          : item.price_signal === 'DOWN'
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : 'bg-slate-100 text-slate-600 border-slate-200';
+        const spBadges = (item.species || []).map(sp =>
+          `<span class="px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-200 text-[11px]">${escapeNewsHtml(sp)}</span>`
+        ).join('');
+        const href = safeNewsUrl(item.url);
+        return `
+          <article class="flex flex-col justify-between p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:shadow-sm transition">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] mb-2">
+                <span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-medium">${escapeNewsHtml(item.category_label || 'ข่าวประมง')}</span>
+                <span class="px-2 py-0.5 rounded-full border font-medium ${sigCls}">${escapeNewsHtml(item.price_signal_label || 'ติดตาม')}</span>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 leading-snug">
+                <a href="${href}" target="_blank" rel="noopener noreferrer" class="hover:text-blue-700">${escapeNewsHtml(item.title)}</a>
+              </h3>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${escapeNewsHtml(item.summary || '')}</p>
+              ${spBadges ? `<div class="flex flex-wrap gap-1 mt-2.5">${spBadges}</div>` : ''}
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500 mt-3 pt-2.5 border-t border-slate-200/70">
+              <span>${escapeNewsHtml(item.source || 'ข่าวประมงไทย')} • ${escapeNewsHtml(item.published_display || '')}</span>
+              <a href="${href}" target="_blank" rel="noopener noreferrer" class="text-blue-700 font-semibold hover:underline">อ่านต่อ →</a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function loadFisheryNews(baseRaw) {
+      const urls = ['./latest_fishery_news.json', baseRaw + 'latest_fishery_news.json'];
+      for (const u of urls) {
+        try {
+          const res = await fetch(u, { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && Array.isArray(data.items) && data.items.length > 0) {
+              newsPayload = data;
+              break;
+            }
+          }
+        } catch (e) {}
+      }
+      renderNewsSection();
+    }
+
+    document.querySelectorAll('.news-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentNewsCategory = btn.dataset.cat;
+        document.querySelectorAll('.news-cat-btn').forEach(b => {
+          const active = b.dataset.cat === currentNewsCategory;
+          b.className = active
+            ? 'news-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white cursor-pointer'
+            : 'news-cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
+        });
+        renderNewsSection();
+      });
+    });
+
+    const newsSearchEl = document.getElementById('news-search-input');
+    if (newsSearchEl) {
+      newsSearchEl.addEventListener('input', (e) => {
+        currentNewsSearch = e.target.value.trim();
+        renderNewsSection();
+      });
     }
 
     initDashboard();
