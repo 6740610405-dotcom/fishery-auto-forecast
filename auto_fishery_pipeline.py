@@ -1,26 +1,30 @@
 """
 ระบบดึงข้อมูลจริง วิเคราะห์ความสัมพันธ์หลายช่วงเวลา (Time-Lag) และพยากรณ์ราคาสัตว์น้ำเศรษฐกิจอัตโนมัติ
-(Automated Real Fishery Data Ingestion, Cross-Correlation & Multi-Model Time Series Forecasting)
+(Automated Real Fishery Data Ingestion, Statistical Validation & Multi-Model Time Series Forecasting)
 
-ฟีเจอร์หลักในเวอร์ชันอัปเกรด:
+ฟีเจอร์หลักในเวอร์ชันสมบูรณ์ (Production & Thesis Defense Ready):
 1. ดึงข้อมูลจริงจาก Open Data API ภาครัฐ (data.go.th) และลิงก์ไฟล์กรมประมงอัตโนมัติ
-2. ผสานตัวแปรปัจจัยร่วมด้านต้นทุนประมง (ดัชนีราคาน้ำมันดีเซลรายเดือน) และบริบทฤดูกาล/ปิดอ่าว
-3. วิเคราะห์ความสัมพันธ์แบบเหลื่อมเวลา (Cross-Correlation: Lag 0, Lag 1, Lag 2 เดือน)
-4. เปรียบเทียบประสิทธิภาพ 3 โมเดล: SARIMA vs Holt-Winters vs Machine Learning (Random Forest)
-5. คำนวณช่วงความเชื่อมั่น 95% (95% Confidence Interval) และสร้างคำแนะนำเชิงตัดสินใจอัตโนมัติ
+2. เกราะป้องกันข้อมูลผิดพลาด (Data Sanity Check) ตรวจสอบหน่วยและค่าผิดปกติก่อนบันทึกทับฐานข้อมูล
+3. ทดสอบนัยสำคัญทางสถิติ (Pearson r + p-value) และความนิ่งของอนุกรมเวลา (ADF Stationarity Test)
+4. วิเคราะห์ความสัมพันธ์แบบเหลื่อมเวลา (Cross-Correlation: Lag 0, Lag 1, Lag 2 เดือน) และปัจจัยน้ำมันดีเซล
+5. เปรียบเทียบประสิทธิภาพ 3 โมเดล: SARIMA vs Holt-Winters vs Machine Learning (Random Forest)
+6. คำนวณช่วงความเชื่อมั่น 95% (95% CI) และบันทึกประวัติความแม่นยำย้อนหลัง (Forecast History Log)
 """
 
 import io
 import os
 import re
+from datetime import datetime
 import requests
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
+from scipy.stats import pearsonr
+from statsmodels.tsa.stattools import adfuller
 from statsmodels.tsa.statespace.sarimax import SARIMAX
 from statsmodels.tsa.holtwinters import ExponentialSmoothing
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import mean_squared_error, mean_absolute_percentage_error
+from sklearn.metrics import mean_absolute_percentage_error
 import warnings
 
 warnings.filterwarnings("ignore")
@@ -28,6 +32,7 @@ warnings.filterwarnings("ignore")
 MASTER_CSV = "fishery_yield_price_data.csv"
 FORECAST_CSV = "latest_forecast_report.csv"
 FORECAST_TS_CSV = "latest_forecast_timeseries.csv"
+HISTORY_LOG_CSV = "forecast_history_log.csv"
 CHART_PNG = "latest_forecast_chart.png"
 
 # ==============================================================================
@@ -119,18 +124,18 @@ SEASON_EVENTS = {
     12: "มรสุมตะวันออกเฉียงเหนือ/เทศกาลส่งท้ายปี",
 }
 
-# อ้างอิงราคาเฉลี่ยน้ำมันดีเซลในประเทศ (บาท/ลิตร) เป็นปัจจัยต้นทุนเดินเรือประมง (Exogenous Factor)
 DIESEL_BENCHMARK_BY_YEAR = {
     2022: 33.50,
     2023: 31.94,
     2024: 32.45,
     2025: 32.94,
     2026: 33.20,
+    2027: 33.50,
 }
 
 
 # ==============================================================================
-# ส่วนที่ 1: ฟังก์ชันแปลงตารางข้อมูลจริงจากหน่วยงานรัฐให้เป็นมาตรฐานเดียวกัน
+# ส่วนที่ 1: ฟังก์ชันแปลงตารางข้อมูลจริงจากหน่วยงานรัฐและเกราะป้องกันข้อมูลเพี้ยน
 # ==============================================================================
 def match_target_species(raw_name):
     if not isinstance(raw_name, str):
@@ -283,6 +288,52 @@ def normalize_real_fishery_df(raw_df, source_label="Real Open Data"):
     return out_df
 
 
+def validate_fishery_records(new_df, base_df):
+    """
+    เกราะป้องกันข้อมูลเพี้ยน (Data Sanity Check):
+    1. ปฏิเสธค่าติดลบหรือศูนย์ (ราคา <= 0 หรือปริมาณจับ <= 0)
+    2. ปฏิเสธค่าที่ผิดหน่วย (เช่น ราคาสูงกว่าค่ามัธยฐานเดิมเกิน 3.5 เท่า หรือต่ำกว่า 0.2 เท่า)
+    """
+    if new_df is None or new_df.empty:
+        return pd.DataFrame()
+
+    medians = (
+        base_df.groupby("species_en")[["yield_tons", "price_thb_kg"]]
+        .median()
+        .to_dict(orient="index")
+    )
+
+    valid_rows = []
+    rejected_count = 0
+
+    for _, row in new_df.iterrows():
+        sp = row["species_en"]
+        y_val = row.get("yield_tons", np.nan)
+        p_val = row.get("price_thb_kg", np.nan)
+
+        if (pd.notna(y_val) and y_val <= 0) or (pd.notna(p_val) and p_val <= 0):
+            rejected_count += 1
+            continue
+
+        ref = medians.get(sp)
+        if ref:
+            med_y = ref.get("yield_tons", np.nan)
+            med_p = ref.get("price_thb_kg", np.nan)
+            if pd.notna(y_val) and pd.notna(med_y) and (y_val < 0.2 * med_y or y_val > 3.5 * med_y):
+                rejected_count += 1
+                continue
+            if pd.notna(p_val) and pd.notna(med_p) and (p_val < 0.2 * med_p or p_val > 3.5 * med_p):
+                rejected_count += 1
+                continue
+
+        valid_rows.append(row)
+
+    if rejected_count > 0:
+        print(f"[Sanity Check] คัดกรองและตัดแถวข้อมูลที่ผิดปกติ/หน่วยคลาดเคลื่อนออกจำนวน {rejected_count} แถว")
+
+    return pd.DataFrame(valid_rows) if valid_rows else pd.DataFrame()
+
+
 # ==============================================================================
 # ส่วนที่ 2: ดึงข้อมูลจริงจาก API ภาครัฐ (data.go.th) และลิงก์กรมประมงอัตโนมัติ
 # ==============================================================================
@@ -363,11 +414,7 @@ def fetch_real_data_from_data_go_th():
 
 
 def enrich_exogenous_factors(df):
-    """
-    เพิ่มคอลัมน์ปัจจัยร่วมด้านต้นทุนประมง (ราคาน้ำมันดีเซล) และตัวแปรบ่งชี้ช่วงปิดอ่าวไทย
-    """
     df = df.copy()
-    # คำนวณราคาน้ำมันดีเซลอ้างอิงตามปีและฤดูกาล (หากยังไม่มีคอลัมน์นี้)
     if "diesel_price_thb" not in df.columns:
         df["diesel_price_thb"] = df.apply(
             lambda r: round(
@@ -389,9 +436,11 @@ def update_master_dataset():
         base_df["data_source"] = "Baseline Dataset"
 
     real_df = fetch_real_data_from_data_go_th()
-    if not real_df.empty:
-        print(f"[Merge] กำลังผสานข้อมูลจริงจำนวน {len(real_df)} แถว เข้ากับฐานข้อมูลหลัก...")
-        combined = pd.concat([base_df, real_df], ignore_index=True)
+    clean_real_df = validate_fishery_records(real_df, base_df)
+
+    if not clean_real_df.empty:
+        print(f"[Merge] กำลังผสานข้อมูลจริงที่ผ่านการตรวจสอบจำนวน {len(clean_real_df)} แถว เข้ากับฐานข้อมูลหลัก...")
+        combined = pd.concat([base_df, clean_real_df], ignore_index=True)
     else:
         print("[Info] ยังไม่พบไฟล์ข้อมูลจริงชุดใหม่ในรอบนี้ ระบบจะใช้ฐานข้อมูลที่มีอยู่ทำการพยากรณ์ต่อ")
         combined = base_df.copy()
@@ -424,9 +473,6 @@ def update_master_dataset():
 # ส่วนที่ 3: โมเดล Machine Learning (Random Forest) สำหรับพยากรณ์อนุกรมเวลา
 # ==============================================================================
 def build_ml_features(series_df):
-    """
-    สร้างคุณลักษณะเชิงเวลาและฤดูกาล (Feature Engineering) สำหรับ Machine Learning
-    """
     feat = pd.DataFrame(index=series_df.index)
     feat["t"] = np.arange(len(series_df))
     feat["month_sin"] = np.sin(2 * np.pi * series_df.index.month / 12.0)
@@ -440,9 +486,6 @@ def build_ml_features(series_df):
 
 
 def forecast_random_forest_recursive(series_df, steps=12):
-    """
-    ฝึกสอนโมเดล Random Forest และพยากรณ์แบบ Recursive ล่วงหน้าทีละเดือน พร้อมช่วงความเชื่อมั่น 95%
-    """
     feat_df = build_ml_features(series_df).dropna()
     feature_cols = ["t", "month_sin", "month_cos", "is_closed_season", "lag_1", "lag_2", "lag_12"]
     X_train = feat_df[feature_cols]
@@ -451,7 +494,6 @@ def forecast_random_forest_recursive(series_df, steps=12):
     rf = RandomForestRegressor(n_estimators=200, max_depth=6, random_state=42)
     rf.fit(X_train, y_train)
 
-    # คำนวณส่วนเบี่ยงเบนมาตรฐานของความคลาดเคลื่อน (Residual Std) สำหรับสร้าง 95% CI
     train_preds = rf.predict(X_train)
     resid_std = float(np.std(y_train - train_preds))
 
@@ -492,8 +534,44 @@ def forecast_random_forest_recursive(series_df, steps=12):
 
 
 # ==============================================================================
-# ส่วนที่ 4: วิเคราะห์ Cross-Correlation และเปรียบเทียบ 3 โมเดลอัตโนมัติ
+# ส่วนที่ 4: ทดสอบสถิติ (ADF Test + p-value), Cross-Correlation และเปรียบเทียบ 3 โมเดล
 # ==============================================================================
+def run_statistical_diagnostics(sub_df):
+    """
+    คำนวณค่าสถิติสำหรับงานวิจัยและสอบจบ:
+    1. Pearson Correlation (r) และนัยสำคัญทางสถิติ (p-value)
+    2. Augmented Dickey-Fuller (ADF) Stationarity Test ที่ระดับ Level I(0) และ 1st Difference I(1)
+    """
+    valid_pair = sub_df[["yield_tons", "price_thb_kg"]].dropna()
+    r_val, p_val = pearsonr(valid_pair["yield_tons"], valid_pair["price_thb_kg"])
+    sig_label = "Significant (p < 0.05)" if p_val < 0.05 else "Not Significant"
+
+    price_series = sub_df["price_thb_kg"].dropna()
+    adf_level = adfuller(price_series, autolag="AIC")
+    adf_stat_lvl = float(adf_level[0])
+    adf_pval_lvl = float(adf_level[1])
+
+    if adf_pval_lvl < 0.05:
+        stationarity_status = "Stationary at Level I(0)"
+        adf_diff_pval = adf_pval_lvl
+    else:
+        adf_diff = adfuller(price_series.diff().dropna(), autolag="AIC")
+        adf_diff_pval = float(adf_diff[1])
+        stationarity_status = (
+            "Stationary at 1st Diff I(1)" if adf_diff_pval < 0.05 else "Seasonal Diff Needed"
+        )
+
+    return {
+        "r": float(r_val),
+        "r_pvalue": float(p_val),
+        "r_significance": sig_label,
+        "adf_stat": round(adf_stat_lvl, 4),
+        "adf_pvalue": round(adf_pval_lvl, 4),
+        "adf_diff_pvalue": round(adf_diff_pval, 4),
+        "stationarity_status": stationarity_status,
+    }
+
+
 def generate_thai_advisory(sp_th, pct_change, best_lag, next_month_num):
     if pct_change >= 4.0:
         reason = "ผลกระทบช่วงปิดอ่าวไทย/มรสุมทำให้ผลผลิตลดลง" if next_month_num in [2, 3, 4, 11, 12] else "อุปทานสัตว์น้ำมีแนวโน้มตึงตัว"
@@ -503,6 +581,81 @@ def generate_thai_advisory(sp_th, pct_change, best_lag, next_month_num):
     else:
         lag_txt = "เดือนเดียวกันทันที" if best_lag == "Lag 0" else f"เหลื่อมเวลา {best_lag}"
         return f"ℹ️ ราคาเคลื่อนไหวทรงตัว ({pct_change:+.1f}%) โดยราคาตอบสนองต่อปริมาณจับแบบ{lag_txt}"
+
+
+def update_forecast_history_log(master_df, report_df):
+    """
+    บันทึกประวัติการพยากรณ์ย้อนหลัง (Actual vs. Forecast Log)
+    และอัปเดตผลเทียบราคาจริงอัตโนมัติเมื่อมีข้อมูลเดือนนั้นเข้ามาในระบบ
+    """
+    run_ts = datetime.now().strftime("%Y-%m-%d")
+    actual_lookup = {
+        (str(r["date"])[:10], r["species_en"]): float(r["price_thb_kg"])
+        for _, r in master_df.iterrows()
+    }
+
+    if os.path.exists(HISTORY_LOG_CSV):
+        hist_df = pd.read_csv(HISTORY_LOG_CSV)
+    else:
+        hist_df = pd.DataFrame(
+            columns=[
+                "run_date",
+                "target_date",
+                "species_th",
+                "species_en",
+                "best_model",
+                "forecast_price_thb",
+                "lower_95_thb",
+                "upper_95_thb",
+                "actual_price_thb",
+                "abs_error_thb",
+                "ape_pct",
+            ]
+        )
+
+    # เติมราคาจริงและคำนวณค่าคลาดเคลื่อนให้กับรายการทำนายในอดีตที่ถึงกำหนดแล้ว
+    for idx, row in hist_df.iterrows():
+        key = (str(row["target_date"])[:10], row["species_en"])
+        if key in actual_lookup:
+            act_p = actual_lookup[key]
+            fc_p = float(row["forecast_price_thb"])
+            err_thb = abs(act_p - fc_p)
+            ape = (err_thb / act_p) * 100.0 if act_p > 0 else np.nan
+            hist_df.at[idx, "actual_price_thb"] = round(act_p, 2)
+            hist_df.at[idx, "abs_error_thb"] = round(err_thb, 2)
+            hist_df.at[idx, "ape_pct"] = round(ape, 2)
+
+    # เพิ่มรายการพยากรณ์ 1 เดือนล่วงหน้าของรอบปัจจุบัน
+    new_entries = []
+    for _, r in report_df.iterrows():
+        next_dt = (pd.to_datetime(r["latest_date"]) + pd.DateOffset(months=1)).strftime("%Y-%m-%d")
+        act_p = actual_lookup.get((next_dt, r["species_en"]), np.nan)
+        fc_p = float(r["next_month_forecast_thb"])
+        err_thb = round(abs(act_p - fc_p), 2) if pd.notna(act_p) else np.nan
+        ape = round((abs(act_p - fc_p) / act_p) * 100.0, 2) if pd.notna(act_p) and act_p > 0 else np.nan
+
+        new_entries.append(
+            {
+                "run_date": run_ts,
+                "target_date": next_dt,
+                "species_th": r["species_th"],
+                "species_en": r["species_en"],
+                "best_model": r["best_model"],
+                "forecast_price_thb": fc_p,
+                "lower_95_thb": float(r["lower_95_thb"]),
+                "upper_95_thb": float(r["upper_95_thb"]),
+                "actual_price_thb": round(act_p, 2) if pd.notna(act_p) else np.nan,
+                "abs_error_thb": err_thb,
+                "ape_pct": ape,
+            }
+        )
+
+    combined_log = pd.concat([hist_df, pd.DataFrame(new_entries)], ignore_index=True)
+    combined_log = combined_log.drop_duplicates(subset=["target_date", "species_en"], keep="last")
+    combined_log = combined_log.sort_values(["target_date", "species_en"]).reset_index(drop=True)
+    combined_log.to_csv(HISTORY_LOG_CSV, index=False, encoding="utf-8-sig")
+    print(f"[History Log] อัปเดตบันทึกประวัติความแม่นยำย้อนหลัง ({HISTORY_LOG_CSV}) เรียบร้อย ({len(combined_log)} รายการ)")
+    return combined_log
 
 
 def run_automated_analysis(df, forecast_horizon=6):
@@ -517,8 +670,11 @@ def run_automated_analysis(df, forecast_horizon=6):
         sub = group.set_index("date").sort_index()
         sp_th = sub["species_th"].iloc[0]
 
-        # 1. วิเคราะห์ความสัมพันธ์หลายช่วงเวลา (Cross-Correlation: Lag 0, Lag 1, Lag 2)
-        corr_lag0 = float(sub["yield_tons"].corr(sub["price_thb_kg"]))
+        # 1. ทดสอบนัยสำคัญทางสถิติ (p-value) และ ADF Stationarity Test
+        stat_diag = run_statistical_diagnostics(sub)
+
+        # 2. วิเคราะห์ความสัมพันธ์หลายช่วงเวลา (Cross-Correlation: Lag 0, Lag 1, Lag 2)
+        corr_lag0 = stat_diag["r"]
         corr_lag1 = float(sub["yield_tons"].shift(1).corr(sub["price_thb_kg"]))
         corr_lag2 = float(sub["yield_tons"].shift(2).corr(sub["price_thb_kg"]))
         diesel_corr = float(sub["diesel_price_thb"].corr(sub["price_thb_kg"])) if "diesel_price_thb" in sub.columns else 0.0
@@ -526,7 +682,7 @@ def run_automated_analysis(df, forecast_horizon=6):
         lags_dict = {"Lag 0": abs(corr_lag0), "Lag 1": abs(corr_lag1), "Lag 2": abs(corr_lag2)}
         best_lag = max(lags_dict, key=lags_dict.get)
 
-        # 2. แบ่งชุดฝึกสอน (Train) และชุดทดสอบ 12 เดือนสุดท้าย (Test)
+        # 3. แบ่งชุดฝึกสอน (Train) และชุดทดสอบ 12 เดือนสุดท้าย (Test)
         train = sub.iloc[:-12]
         test = sub.iloc[-12:]
 
@@ -544,7 +700,6 @@ def run_automated_analysis(df, forecast_horizon=6):
         pred_rf, _, _ = forecast_random_forest_recursive(train, steps=12)
         mape_rf = mean_absolute_percentage_error(test["price_thb_kg"], pred_rf) * 100
 
-        # เลือกโมเดลที่แม่นยำที่สุด (MAPE ต่ำสุด) เพื่อพยากรณ์อนาคตพร้อมช่วงความเชื่อมั่น 95%
         model_scores = {"SARIMA": mape_s, "Holt-Winters": mape_hw, "Random Forest (ML)": mape_rf}
         best_model_name = min(model_scores, key=model_scores.get)
         best_mape = model_scores[best_model_name]
@@ -587,6 +742,11 @@ def run_automated_analysis(df, forecast_horizon=6):
                 "upper_95_thb": round(next_upper, 2),
                 "expected_change_pct": round(pct_change, 2),
                 "yield_price_corr": round(corr_lag0, 4),
+                "corr_pvalue": round(stat_diag["r_pvalue"], 6),
+                "corr_significance": stat_diag["r_significance"],
+                "adf_stat": stat_diag["adf_stat"],
+                "adf_pvalue": stat_diag["adf_pvalue"],
+                "stationarity_status": stat_diag["stationarity_status"],
                 "corr_lag1": round(corr_lag1, 4),
                 "corr_lag2": round(corr_lag2, 4),
                 "best_lag": best_lag,
@@ -601,7 +761,6 @@ def run_automated_analysis(df, forecast_horizon=6):
             }
         )
 
-        # บันทึกรายละเอียดพยากรณ์ล่วงหน้าทีละเดือน (6 เดือน) สำหรับให้หน้าเว็บนำไปวาดกราฟ
         for dt_f, p_f, l_f, u_f in zip(future_forecast.index, future_forecast.values, lower_95.values, upper_95.values):
             ts_forecast_rows.append(
                 {
@@ -622,6 +781,8 @@ def run_automated_analysis(df, forecast_horizon=6):
 
     ts_df = pd.DataFrame(ts_forecast_rows)
     ts_df.to_csv(FORECAST_TS_CSV, index=False, encoding="utf-8-sig")
+
+    update_forecast_history_log(df, report_df)
 
     print(f"[Forecast] บันทึกรายงานสรุป ({FORECAST_CSV}) และอนุกรมเวลาพยากรณ์ 6 เดือน ({FORECAST_TS_CSV}) เรียบร้อย")
     return report_df, ts_df, plot_data
@@ -714,7 +875,7 @@ def send_notification(report_df):
 
 
 if __name__ == "__main__":
-    print("=== เริ่มต้นระบบวิเคราะห์ความสัมพันธ์และพยากรณ์ราคาสัตว์น้ำอัตโนมัติ (เวอร์ชันอัปเกรด) ===")
+    print("=== เริ่มต้นระบบวิเคราะห์ความสัมพันธ์และพยากรณ์ราคาสัตว์น้ำอัตโนมัติ (เวอร์ชันสมบูรณ์) ===")
     dataset = update_master_dataset()
     summary_report, ts_forecast_df, charts_info = run_automated_analysis(dataset, forecast_horizon=6)
     generate_dashboard_chart(charts_info)

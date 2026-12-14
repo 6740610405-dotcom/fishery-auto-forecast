@@ -23,18 +23,22 @@ jobs:
 
       - name: 3. ติดตั้งไลบรารีสำหรับดึงข้อมูลและวิเคราะห์ Time Series
         run: |
-          pip install --upgrade pip
-          pip install pandas numpy matplotlib requests beautifulsoup4 lxml openpyxl statsmodels scikit-learn
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          else
+            pip install pandas numpy scipy matplotlib requests beautifulsoup4 lxml openpyxl statsmodels scikit-learn
+          fi
 
-      - name: 4. รันสคริปต์ดึงข้อมูล วิเคราะห์ และสร้างกราฟพยากรณ์อัตโนมัติ
+      - name: 4. รันสคริปต์ดึงข้อมูล ทดสอบสถิติ และพยากรณ์อัตโนมัติ
         env:
           NOTIFY_WEBHOOK_URL: ${{ secrets.NOTIFY_WEBHOOK_URL }}
         run: |
           python auto_fishery_pipeline.py
 
-      - name: 5. บันทึกไฟล์ข้อมูลและกราฟที่อัปเดตแล้วกลับเข้า GitHub อัตโนมัติ
+      - name: 5. บันทึกไฟล์ข้อมูล ประวัติความแม่นยำ และกราฟกลับเข้า GitHub อัตโนมัติ
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add fishery_yield_price_data.csv latest_forecast_report.csv latest_forecast_timeseries.csv latest_forecast_chart.png
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update fishery data & forecast" && git push)
+          git add fishery_yield_price_data.csv latest_forecast_report.csv latest_forecast_timeseries.csv forecast_history_log.csv latest_forecast_chart.png
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update fishery data, statistical diagnostics & forecast" && git push)
