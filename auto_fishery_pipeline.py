@@ -931,45 +931,84 @@ def generate_dashboard_chart(plot_data):
     n_species = len(plot_data)
     cols = 2
     rows = (n_species + 1) // 2
-    fig, axes = plt.subplots(rows, cols, figsize=(15, 4.4 * rows))
+    fig, axes = plt.subplots(rows, cols, figsize=(15.5, 4.6 * rows))
     axes = axes.flatten()
 
     for idx, (sp_en, (sub, future_fc, lower_95, upper_95, model_name, mape_val)) in enumerate(plot_data.items()):
         ax = axes[idx]
         recent = sub.iloc[-18:]
+
+        # 1. เส้นราคาจริงย้อนหลัง (Historical Price)
         ax.plot(
             recent.index,
             recent["price_thb_kg"],
             label="Historical Price (THB/kg)",
             color="#1B365D",
             marker="o",
-            linewidth=2,
+            markersize=4.5,
+            linewidth=2.1,
+            zorder=3,
         )
+
+        # เชื่อมจุดสุดท้ายของราคาจริงเข้ากับช่วงพยากรณ์เพื่อให้เส้นและแถบ 95% CI ต่อเนื่องไร้รอยต่อ
+        last_dt = recent.index[-1]
+        last_price = float(recent["price_thb_kg"].iloc[-1])
+        bridge_dates = pd.DatetimeIndex([last_dt]).append(future_fc.index)
+        bridge_fc = np.concatenate([[last_price], future_fc.values])
+        bridge_low = np.concatenate([[last_price], lower_95.values])
+        bridge_high = np.concatenate([[last_price], upper_95.values])
+
+        # 2. เส้นพยากรณ์ล่วงหน้า 6 เดือน (Forecast Line)
         ax.plot(
-            future_fc.index,
-            future_fc.values,
+            bridge_dates,
+            bridge_fc,
             label=f"Forecast ({model_name})",
             color="#D97706",
             linestyle="--",
             marker="s",
-            linewidth=2.2,
+            markersize=5,
+            linewidth=2.3,
+            zorder=4,
         )
+
+        # 3. แถบแรเงาช่วงความเชื่อมั่น 95% (95% Confidence Interval Shaded Band)
         ax.fill_between(
-            future_fc.index,
-            lower_95.values,
-            upper_95.values,
+            bridge_dates,
+            bridge_low,
+            bridge_high,
             color="#F59E0B",
-            alpha=0.20,
+            alpha=0.28,
+            edgecolor="#D97706",
+            linewidth=0.8,
             label="95% Confidence Interval",
+            zorder=2,
         )
+        ax.plot(bridge_dates, bridge_high, color="#D97706", linestyle=":", linewidth=1.0, alpha=0.65, zorder=2)
+        ax.plot(bridge_dates, bridge_low, color="#D97706", linestyle=":", linewidth=1.0, alpha=0.65, zorder=2)
+
+        # เส้นแบ่งจุดเริ่มต้นการพยากรณ์และป้ายกำกับราคาเดือนถัดไป
+        ax.axvline(last_dt, color="#64748B", linestyle=":", linewidth=1.1, alpha=0.7)
+        next_val = float(future_fc.values[0])
+        ax.annotate(
+            f"Next: {next_val:.1f}",
+            xy=(future_fc.index[0], next_val),
+            xytext=(8, 10),
+            textcoords="offset points",
+            fontsize=8,
+            fontweight="bold",
+            color="#92400E",
+            bbox=dict(boxstyle="round,pad=0.22", facecolor="#FEF3C7", edgecolor="#F59E0B", alpha=0.92),
+        )
+
         ax.set_title(
             f"{sp_en} (National) | Best: {model_name} (MAPE: {mape_val:.2f}%)",
             fontsize=11,
             fontweight="bold",
+            color="#0F172A",
         )
-        ax.set_ylabel("Price (THB/kg)")
-        ax.grid(True, linestyle="--", alpha=0.4)
-        ax.legend(loc="best", fontsize=8.5)
+        ax.set_ylabel("Price (THB/kg)", fontsize=9.5)
+        ax.grid(True, linestyle="--", alpha=0.35)
+        ax.legend(loc="best", fontsize=8.5, framealpha=0.9)
 
     for j in range(idx + 1, len(axes)):
         fig.delaxes(axes[j])
@@ -983,7 +1022,7 @@ def generate_dashboard_chart(plot_data):
     plt.tight_layout()
     plt.savefig(CHART_PNG, dpi=300, bbox_inches="tight")
     plt.close()
-    print(f"[Chart] บันทึกกราฟสรุปผลล่าสุดลงไฟล์ {CHART_PNG}")
+    print(f"[Chart] บันทึกกราฟสรุปผลล่าสุดพร้อมแถบ 95% CI ลงไฟล์ {CHART_PNG}")
 
 
 # ==============================================================================

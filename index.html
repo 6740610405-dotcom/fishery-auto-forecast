@@ -187,6 +187,92 @@
       </div>
     </section>
 
+    <!-- ===================================================================== -->
+    <!-- Analytical Deep-Dive Visualization Suite (6 Interactive Charts)       -->
+    <!-- ===================================================================== -->
+    <section class="space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">📊 แผงวิเคราะห์เชิงลึก 6 มิติ (Multi-Dimensional Fishery Analytics)</h2>
+          <p class="text-xs sm:text-sm text-slate-500">กราฟทั้งหมดอัปเดตอัตโนมัติตามโซนประมงและชนิดสัตว์น้ำที่เลือกด้านบน</p>
+        </div>
+        <span id="analytics-active-label" class="inline-flex items-center text-xs font-semibold bg-indigo-50 text-indigo-900 border border-indigo-200 px-3 py-1 rounded-full self-start sm:self-auto">
+          โซน: ภาพรวมทั้งประเทศ • ชนิด: ปลาทู
+        </span>
+      </div>
+
+      <!-- Row 1: Chart 1 (Regional Zone Comparison) & Chart 2 (Model MAPE Comparison) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+          <div class="pb-3 border-b border-slate-100">
+            <h3 id="c1-title" class="text-base font-bold text-slate-900">1. เปรียบเทียบราคาพยากรณ์รายโซน 5 พื้นที่ — ปลาทู</h3>
+            <p class="text-xs text-slate-500">เทียบราคาล่าสุด ราคาพยากรณ์เดือนหน้า และกรอบความเชื่อมั่น 95% CI ข้ามภูมิภาค</p>
+          </div>
+          <div class="mt-4 relative h-72">
+            <canvas id="zoneComparisonChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+          <div class="pb-3 border-b border-slate-100">
+            <h3 id="c2-title" class="text-base font-bold text-slate-900">2. เปรียบเทียบความแม่นยำ 3 โมเดล (MAPE %) — ภาพรวมทั้งประเทศ</h3>
+            <p class="text-xs text-slate-500">เปรียบเทียบ SARIMA vs Holt-Winters vs Random Forest (ยิ่งค่า MAPE ต่ำ ยิ่งแม่นยำสูง)</p>
+          </div>
+          <div class="mt-4 relative h-72">
+            <canvas id="modelMapeChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Chart 3 (Time-Lag & Diesel Correlation) & Chart 4 (YoY Seasonality + Closed Season) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+          <div class="pb-3 border-b border-slate-100">
+            <h3 id="c3-title" class="text-base font-bold text-slate-900">3. วิเคราะห์ความสัมพันธ์เหลื่อมเวลา (Lag 0–2) และราคาน้ำมันดีเซล</h3>
+            <p class="text-xs text-slate-500">ค่าสหสัมพันธ์ (r) ระหว่างปริมาณจับ/ราคาน้ำมัน กับราคาสัตว์น้ำ (ค่าติดลบ = ผลผลิตมากราคาลง)</p>
+          </div>
+          <div class="mt-4 relative h-72">
+            <canvas id="lagCorrChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+          <div class="pb-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 id="c4-title" class="text-base font-bold text-slate-900">4. วัฏจักรราคารายปี (YoY Seasonality) และช่วงปิดอ่าว</h3>
+              <p class="text-xs text-slate-500">เปรียบเทียบราคาแต่ละเดือนข้ามปี (แถบสีส้มอ่อน = ช่วงฤดูปิดอ่าว/มรสุมของโซนนี้)</p>
+            </div>
+          </div>
+          <div class="mt-4 relative h-72">
+            <canvas id="seasonalityChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Chart 5 (Economic Value Share Donut) & Chart 6 (Forecast History Tracking) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+          <div class="pb-3 border-b border-slate-100">
+            <h3 id="c5-title" class="text-base font-bold text-slate-900">5. สัดส่วนมูลค่าเศรษฐกิจสัตว์น้ำ (ล้านบาท)</h3>
+            <p class="text-xs text-slate-500">สัดส่วนมูลค่าการซื้อขายรวมแยกตามชนิดสัตว์น้ำในโซนที่เลือก</p>
+          </div>
+          <div class="mt-4 relative h-72">
+            <canvas id="valueDonutChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80">
+          <div class="pb-3 border-b border-slate-100">
+            <h3 id="c6-title" class="text-base font-bold text-slate-900">6. ติดตามความแม่นยำการพยากรณ์ย้อนหลัง (Forecast vs. Actual Log)</h3>
+            <p class="text-xs text-slate-500">เปรียบเทียบราคาที่ระบบเคยพยากรณ์ไว้ล่วงหน้า (พร้อมช่วง 95% CI) กับราคาจริงที่เกิดขึ้น</p>
+          </div>
+          <div class="mt-4 relative h-72">
+            <canvas id="historyTrackChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Cross-Zone Comparison & Procurement Budget Calculator -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <!-- Left 7 cols: Cross-Zone Price Comparison Table -->
@@ -580,7 +666,9 @@
           yield_tons: yTons,
           price_thb_kg: pThb,
           total_value_mthb: Number(((yTons * 1000 * pThb) / 1e6).toFixed(2)),
-          seasonal_context: ctx
+          seasonal_context: ctx,
+          is_closed_season: (zEn === 'ANDAMAN' ? [4,5,6] : (zEn === 'EASTERN_GULF' ? [6,7,8] : [2,3,4])).includes(Number(parts[1])) ? 1 : 0,
+          diesel_price_thb: Number((32.5 + 0.35 * Math.sin((Number(parts[1]) - 1) * Math.PI / 6)).toFixed(2))
         };
       });
     }
@@ -646,6 +734,7 @@
       const selectedSpecies = document.getElementById('species-select').value;
       renderSpeciesChart(selectedSpecies);
       renderCrossZoneComparison(selectedSpecies);
+      renderAnalyticalCharts(selectedSpecies);
       updateBudgetCalculator();
       updateExportPreview();
     }
@@ -1427,6 +1516,415 @@
       });
     }
 
+    // =========================================================================
+    // แผงกราฟวิเคราะห์เชิงลึก 6 มิติ (Analytical Deep-Dive Charts 1–6)
+    // =========================================================================
+    let extraCharts = {
+      zoneComp: null,
+      modelMape: null,
+      lagCorr: null,
+      seasonality: null,
+      valueDonut: null,
+      historyTrack: null
+    };
+
+    function renderAnalyticalCharts(speciesEn) {
+      const zMeta = ZONE_META[currentZone] || ZONE_META['ALL'];
+      const spMeta = SPECIES_META[speciesEn] || { th: speciesEn };
+
+      const badgeEl = document.getElementById('analytics-active-label');
+      if (badgeEl) {
+        badgeEl.textContent = `โซน: ${zMeta.title} • ชนิด: ${spMeta.th}`;
+      }
+
+      renderZoneComparisonChart(speciesEn, spMeta.th);
+      renderModelMapeChart(zMeta.title);
+      renderLagCorrelationChart(zMeta.title);
+      renderSeasonalityChart(speciesEn, zMeta.title, spMeta.th);
+      renderEconomicValueDonut(zMeta.title);
+      renderHistoryTrackingChart(speciesEn, zMeta.title, spMeta.th);
+    }
+
+    // Chart 1: เปรียบเทียบราคาพยากรณ์รายโซน 5 พื้นที่ + กรอบ 95% CI
+    function renderZoneComparisonChart(speciesEn, speciesTh) {
+      const el = document.getElementById('zoneComparisonChart');
+      if (!el) return;
+      document.getElementById('c1-title').textContent = `1. เปรียบเทียบราคาพยากรณ์รายโซน 5 พื้นที่ — ${speciesTh}`;
+
+      const zoneOrder = ['ALL', 'UPPER_GULF', 'CENTRAL_LOWER_GULF', 'ANDAMAN', 'EASTERN_GULF'];
+      const zoneLabels = ['ภาพรวมประเทศ', 'อ่าวไทยตอนบน', 'อ่าวไทยกลาง-ล่าง', 'ทะเลอันดามัน', 'อ่าวไทยตะวันออก'];
+
+      const latestPrices = [];
+      const forecastPrices = [];
+      const ciRanges = [];
+
+      zoneOrder.forEach(z => {
+        const r = summaryList.find(item => (item.zone_en || 'ALL') === z && item.species_en === speciesEn);
+        if (r) {
+          latestPrices.push(Number(r.latest_price_thb));
+          forecastPrices.push(Number(r.next_month_forecast_thb));
+          ciRanges.push([Number(r.lower_95_thb), Number(r.upper_95_thb)]);
+        } else {
+          latestPrices.push(null);
+          forecastPrices.push(null);
+          ciRanges.push(null);
+        }
+      });
+
+      if (extraCharts.zoneComp) extraCharts.zoneComp.destroy();
+      extraCharts.zoneComp = new Chart(el.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: zoneLabels,
+          datasets: [
+            {
+              label: 'ราคาล่าสุด (บาท/กก.)',
+              data: latestPrices,
+              backgroundColor: 'rgba(30, 58, 138, 0.82)',
+              borderRadius: 6
+            },
+            {
+              label: 'พยากรณ์เดือนหน้า (บาท/กก.)',
+              data: forecastPrices,
+              backgroundColor: 'rgba(217, 119, 6, 0.88)',
+              borderRadius: 6
+            },
+            {
+              label: 'ช่วงความเชื่อมั่น 95% CI (ต่ำสุด–สูงสุด)',
+              data: ciRanges,
+              backgroundColor: 'rgba(16, 185, 129, 0.25)',
+              borderColor: '#059669',
+              borderWidth: 1.5,
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { font: { family: 'Prompt', size: 11 } } }
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              title: { display: true, text: 'ราคา (บาท/กก.)', font: { family: 'Prompt', size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    // Chart 2: เปรียบเทียบความแม่นยำ 3 โมเดล (MAPE %)
+    function renderModelMapeChart(zoneTitle) {
+      const el = document.getElementById('modelMapeChart');
+      if (!el) return;
+      document.getElementById('c2-title').textContent = `2. เปรียบเทียบความแม่นยำ 3 โมเดล (MAPE %) — ${zoneTitle}`;
+
+      const rows = summaryList.filter(r => (r.zone_en || 'ALL') === currentZone);
+      const labels = rows.map(r => r.species_th);
+
+      if (extraCharts.modelMape) extraCharts.modelMape.destroy();
+      extraCharts.modelMape = new Chart(el.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'SARIMA (%)',
+              data: rows.map(r => Number(r.sarima_mape_pct || 0)),
+              backgroundColor: 'rgba(30, 64, 175, 0.82)',
+              borderRadius: 5
+            },
+            {
+              label: 'Holt-Winters (%)',
+              data: rows.map(r => Number(r.hw_mape_pct || 0)),
+              backgroundColor: 'rgba(5, 150, 105, 0.85)',
+              borderRadius: 5
+            },
+            {
+              label: 'Random Forest ML (%)',
+              data: rows.map(r => Number(r.rf_mape_pct || 0)),
+              backgroundColor: 'rgba(217, 119, 6, 0.85)',
+              borderRadius: 5
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { font: { family: 'Prompt', size: 11 } } }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: { display: true, text: 'ความคลาดเคลื่อน MAPE (%)', font: { family: 'Prompt', size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    // Chart 3: วิเคราะห์ความสัมพันธ์เหลื่อมเวลา (Lag 0-2) และราคาน้ำมันดีเซล
+    function renderLagCorrelationChart(zoneTitle) {
+      const el = document.getElementById('lagCorrChart');
+      if (!el) return;
+      document.getElementById('c3-title').textContent = `3. ความสัมพันธ์เหลื่อมเวลา (Lag 0–2) & น้ำมันดีเซล — ${zoneTitle}`;
+
+      const rows = summaryList.filter(r => (r.zone_en || 'ALL') === currentZone);
+      const labels = rows.map(r => r.species_th);
+
+      if (extraCharts.lagCorr) extraCharts.lagCorr.destroy();
+      extraCharts.lagCorr = new Chart(el.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'ผลผลิตเดือนเดียวกัน (Lag 0)',
+              data: rows.map(r => Number(r.yield_price_corr || 0)),
+              backgroundColor: 'rgba(225, 29, 72, 0.85)',
+              borderRadius: 4
+            },
+            {
+              label: 'ผลผลิตย้อนหลัง 1 เดือน (Lag 1)',
+              data: rows.map(r => Number(r.corr_lag1 || 0)),
+              backgroundColor: 'rgba(249, 115, 22, 0.80)',
+              borderRadius: 4
+            },
+            {
+              label: 'ผลผลิตย้อนหลัง 2 เดือน (Lag 2)',
+              data: rows.map(r => Number(r.corr_lag2 || 0)),
+              backgroundColor: 'rgba(234, 179, 8, 0.80)',
+              borderRadius: 4
+            },
+            {
+              label: 'ราคาน้ำมันดีเซล (Diesel Corr)',
+              data: rows.map(r => Number(r.diesel_price_corr || 0)),
+              backgroundColor: 'rgba(2, 132, 199, 0.85)',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { font: { family: 'Prompt', size: 11 } } }
+          },
+          scales: {
+            y: {
+              min: -1,
+              max: 1,
+              title: { display: true, text: 'ค่าสหสัมพันธ์ Pearson (r)', font: { family: 'Prompt', size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    // Chart 4: วัฏจักรราคารายปี (YoY Seasonality) พร้อมไฮไลต์ช่วงปิดอ่าว
+    function renderSeasonalityChart(speciesEn, zoneTitle, speciesTh) {
+      const el = document.getElementById('seasonalityChart');
+      if (!el) return;
+      document.getElementById('c4-title').textContent = `4. วัฏจักรราคารายปี (YoY Seasonality) & ช่วงปิดอ่าว — ${speciesTh} (${zoneTitle})`;
+
+      const sub = masterRows.filter(r => (r.zone_en || 'ALL') === currentZone && r.species_en === speciesEn);
+      const years = [...new Set(sub.map(r => Number(r.year)))].sort();
+      const monthNames = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      const palette = ['#94a3b8', '#38bdf8', '#2563eb', '#d97706', '#059669'];
+
+      const closedMonths = new Set(
+        sub.filter(r => Number(r.is_closed_season) === 1).map(r => Number(r.month))
+      );
+
+      const closedSeasonPlugin = {
+        id: 'closedSeasonShading',
+        beforeDraw(chart) {
+          const { ctx, chartArea, scales } = chart;
+          if (!chartArea || !scales.x) return;
+          ctx.save();
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.13)';
+          const step = (chartArea.right - chartArea.left) / 12;
+          for (let m = 1; m <= 12; m++) {
+            if (closedMonths.has(m)) {
+              const xCenter = scales.x.getPixelForValue(m - 1);
+              ctx.fillRect(xCenter - step / 2, chartArea.top, step, chartArea.bottom - chartArea.top);
+            }
+          }
+          ctx.restore();
+        }
+      };
+
+      const datasets = years.map((yr, i) => ({
+        label: `ปี ${yr}`,
+        data: Array.from({ length: 12 }, (_, idx) => {
+          const found = sub.find(r => Number(r.year) === yr && Number(r.month) === idx + 1);
+          return found ? Number(found.price_thb_kg) : null;
+        }),
+        borderColor: palette[i % palette.length],
+        backgroundColor: palette[i % palette.length],
+        borderWidth: yr === Math.max(...years) ? 3 : 1.8,
+        tension: 0.25,
+        pointRadius: 3
+      }));
+
+      if (extraCharts.seasonality) extraCharts.seasonality.destroy();
+      extraCharts.seasonality = new Chart(el.getContext('2d'), {
+        type: 'line',
+        data: { labels: monthNames, datasets },
+        plugins: [closedSeasonPlugin],
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { font: { family: 'Prompt', size: 11 } } },
+            tooltip: {
+              callbacks: {
+                afterBody: (items) => {
+                  const m = items[0].dataIndex + 1;
+                  return closedMonths.has(m) ? ['⚠️ ช่วงปิดอ่าว / มรสุมของโซนนี้'] : [];
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              title: { display: true, text: 'ราคาเฉลี่ย (บาท/กก.)', font: { family: 'Prompt', size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    // Chart 5: สัดส่วนมูลค่าทางเศรษฐกิจรายชนิดสัตว์น้ำ (Donut Chart)
+    function renderEconomicValueDonut(zoneTitle) {
+      const el = document.getElementById('valueDonutChart');
+      if (!el) return;
+      document.getElementById('c5-title').textContent = `5. สัดส่วนมูลค่าเศรษฐกิจสัตว์น้ำ (ล้านบาท) — ${zoneTitle}`;
+
+      const sub = masterRows.filter(r => (r.zone_en || 'ALL') === currentZone);
+      const valMap = {};
+      sub.forEach(r => {
+        const sp = r.species_th || r.species_en;
+        valMap[sp] = (valMap[sp] || 0) + Number(r.total_value_mthb || 0);
+      });
+
+      const labels = Object.keys(valMap);
+      const values = labels.map(k => Number(valMap[k].toFixed(2)));
+      const totalAll = values.reduce((a, b) => a + b, 0);
+
+      if (extraCharts.valueDonut) extraCharts.valueDonut.destroy();
+      extraCharts.valueDonut = new Chart(el.getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels,
+          datasets: [{
+            data: values,
+            backgroundColor: ['#1e3a8a', '#0891b2', '#d97706', '#059669', '#e11d48', '#7c3aed'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '56%',
+          plugins: {
+            legend: { position: 'right', labels: { font: { family: 'Prompt', size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const v = Number(ctx.raw || 0);
+                  const pct = totalAll > 0 ? ((v / totalAll) * 100).toFixed(1) : '0.0';
+                  return ` ${ctx.label}: ${v.toLocaleString('th-TH')} ล้านบาท (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // Chart 6: ติดตามความแม่นยำการพยากรณ์ย้อนหลัง (Forecast vs Actual History Log)
+    function renderHistoryTrackingChart(speciesEn, zoneTitle, speciesTh) {
+      const el = document.getElementById('historyTrackChart');
+      if (!el) return;
+      document.getElementById('c6-title').textContent = `6. ติดตามความแม่นยำการพยากรณ์ย้อนหลัง — ${speciesTh} (${zoneTitle})`;
+
+      const logs = historyLogRows
+        .filter(r => (r.zone_en || 'ALL') === currentZone && r.species_en === speciesEn)
+        .sort((a, b) => String(a.target_date).localeCompare(String(b.target_date)));
+
+      const labels = logs.map(r => String(r.target_date).slice(0, 7));
+      const fcVals = logs.map(r => Number(r.forecast_price_thb));
+      const upperVals = logs.map(r => Number(r.upper_95_thb));
+      const lowerVals = logs.map(r => Number(r.lower_95_thb));
+      const actVals = logs.map(r => {
+        const v = Number(r.actual_price_thb);
+        return !isNaN(v) && v > 0 ? v : null;
+      });
+
+      if (extraCharts.historyTrack) extraCharts.historyTrack.destroy();
+      extraCharts.historyTrack = new Chart(el.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'ราคาที่เคยพยากรณ์ไว้ (บาท/กก.)',
+              data: fcVals,
+              borderColor: '#d97706',
+              backgroundColor: '#d97706',
+              borderDash: [5, 4],
+              borderWidth: 2.5,
+              pointRadius: 5,
+              pointStyle: 'rectRot'
+            },
+            {
+              label: 'ราคาจริงที่เกิดขึ้น (Actual)',
+              data: actVals,
+              borderColor: '#059669',
+              backgroundColor: '#059669',
+              borderWidth: 2.5,
+              pointRadius: 5
+            },
+            {
+              label: 'ขอบบน 95% CI',
+              data: upperVals,
+              borderColor: 'rgba(245, 158, 11, 0.35)',
+              backgroundColor: 'rgba(245, 158, 11, 0.16)',
+              borderWidth: 1,
+              pointRadius: 0,
+              fill: '+1'
+            },
+            {
+              label: 'ขอบล่าง 95% CI',
+              data: lowerVals,
+              borderColor: 'rgba(245, 158, 11, 0.35)',
+              backgroundColor: 'transparent',
+              borderWidth: 1,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { font: { family: 'Prompt', size: 11 } } }
+          },
+          scales: {
+            y: {
+              title: { display: true, text: 'ราคา (บาท/กก.)', font: { family: 'Prompt', size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
     async function initDashboard() {
       selectZone('ALL');
 
@@ -1438,6 +1936,7 @@
         }
         renderSpeciesChart(sp);
         renderCrossZoneComparison(sp);
+        renderAnalyticalCharts(sp);
         updateBudgetCalculator();
       });
 
