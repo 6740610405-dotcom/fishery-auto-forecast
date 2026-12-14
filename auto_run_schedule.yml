@@ -1,0 +1,40 @@
+name: Auto Fishery Data & Forecast Pipeline
+
+on:
+  schedule:
+    - cron: '0 2 5 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. ดึงโค้ดและฐานข้อมูลล่าสุดจาก Repository
+        uses: actions/checkout@v4
+
+      - name: 2. ติดตั้ง Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 3. ติดตั้งไลบรารีสำหรับดึงข้อมูลและวิเคราะห์ Time Series
+        run: |
+          pip install --upgrade pip
+          pip install pandas numpy matplotlib requests beautifulsoup4 lxml openpyxl statsmodels scikit-learn
+
+      - name: 4. รันสคริปต์ดึงข้อมูล วิเคราะห์ และสร้างกราฟพยากรณ์อัตโนมัติ
+        env:
+          NOTIFY_WEBHOOK_URL: ${{ secrets.NOTIFY_WEBHOOK_URL }}
+        run: |
+          python auto_fishery_pipeline.py
+
+      - name: 5. บันทึกไฟล์ข้อมูลและกราฟที่อัปเดตแล้วกลับเข้า GitHub อัตโนมัติ
+        run: |
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git add fishery_yield_price_data.csv latest_forecast_report.csv latest_forecast_timeseries.csv latest_forecast_chart.png
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update fishery data & forecast" && git push)
