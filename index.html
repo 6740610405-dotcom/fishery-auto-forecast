@@ -39,15 +39,14 @@
     }
     /* Leaflet Map & Tailwind Preflight Overrides */
     #leafletMap {
-      background: #07192f;
+      background: radial-gradient(circle at 48% 58%, #0a2542 0%, #06182c 55%, #04101f 100%);
       width: 100%;
-      height: 380px;
+      height: 420px;
       z-index: 1;
-      isolation: isolate;
     }
     @media (min-width: 768px) {
       #leafletMap {
-        height: 420px;
+        height: 470px;
       }
     }
     #leafletMap .leaflet-tile,
@@ -56,11 +55,30 @@
       max-height: none !important;
       display: block !important;
     }
-    #leafletMap.carto-boost .leaflet-tile-pane {
-      filter: brightness(1.42) contrast(1.14) saturate(1.1);
+    .zone-map-label {
+      background: rgba(5, 18, 34, 0.90);
+      border: 1.5px solid rgba(148, 163, 184, 0.55);
+      border-radius: 999px;
+      padding: 2px 8px;
+      color: #f8fafc;
+      font-family: 'Prompt', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
     }
-    #leafletMap.osm-dark-filter .leaflet-tile-pane {
-      filter: invert(100%) hue-rotate(190deg) brightness(92%) contrast(92%) saturate(85%);
+    .thailand-title-label {
+      color: rgba(186, 230, 253, 0.85);
+      font-family: 'Prompt', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
     }
     .leaflet-popup-content-wrapper {
       background: #0b1e38;
@@ -396,7 +414,7 @@
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <button id="mapStyleBtn" onclick="cycleMapBaseLayer()" class="text-xs px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-semibold transition">
-              🌙 แผนที่: มืด
+              🇹🇭 แผนที่: เส้นไทย+โซน
             </button>
             <button onclick="resetMapView()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold transition">
               🔄 รีเซ็ต
@@ -409,16 +427,23 @@
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
           <div class="md:col-span-7 flex flex-col gap-2">
-            <div class="rounded-2xl border border-cyan-500/30 relative" style="overflow:hidden;">
+            <div class="rounded-2xl border border-cyan-500/35 relative" style="overflow:hidden;">
               <div id="leafletMap"></div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-300">
-              <div class="flex flex-wrap items-center gap-3">
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span> ปกติ</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> ข่าวเด่น</span>
-                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> เตือนคลื่นลม</span>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400 inline-block"></span> อ่าวไทยตอนบน</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-400 inline-block"></span> อ่าวไทยตะวันออก</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-amber-400 inline-block"></span> อ่าวไทยกลาง–ล่าง</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-purple-400 inline-block"></span> อันดามัน</span>
               </div>
-              <span id="mapTileStatus" class="text-[10px] text-cyan-300/80">พร้อมใช้งาน</span>
+              <span id="mapTileStatus" class="text-[10px] text-cyan-300/90">แผนที่ประเทศไทย + 4 โซนพร้อมใช้งาน ✓</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 px-1 text-[10px] text-slate-400">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400 inline-block"></span> หมุดปกติ</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span> หมุดข่าวเด่น</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span> หมุดเตือนคลื่นลม</span>
+              <span class="text-slate-500">• คลิกพื้นที่โซนบนแผนที่เพื่อกรองข้อมูลได้</span>
             </div>
           </div>
 
@@ -651,36 +676,106 @@
     let mapPinBounds = null;
     let mapStyleIdx = 0;
 
+    let thailandPolyLayer = null;
+    let neighborPolyLayers = [];
+    let marineZonePolys = {};
+
     const MAP_STYLES = [
       {
-        id: 'dark',
-        label: '🌙 แผนที่: มืด',
-        url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
-        options: { subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18 },
-        cssClass: 'carto-boost',
-        fallbackUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        fallbackOptions: { attribution: '&copy; OpenStreetMap contributors', maxZoom: 18 },
-        fallbackClass: 'osm-dark-filter'
+        id: 'vector_radar',
+        label: '🇹🇭 แผนที่: เส้นไทย+โซน',
+        url: '',
+        options: {},
+        fallbackUrl: '',
+        fallbackOptions: {},
+        landOpacity: 0.86,
+        neighborOpacity: 0.72
       },
       {
-        id: 'light',
-        label: '🗺️ แผนที่: สว่าง',
-        url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        options: { attribution: '&copy; OpenStreetMap contributors', maxZoom: 18 },
-        cssClass: '',
-        fallbackUrl: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
-        fallbackOptions: { subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18 },
-        fallbackClass: ''
+        id: 'voyager',
+        label: '🗺️ แผนที่: สว่าง+เส้นไทย',
+        url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+        options: { subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18 },
+        fallbackUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        fallbackOptions: { attribution: '&copy; OpenStreetMap contributors', maxZoom: 18 },
+        landOpacity: 0.14,
+        neighborOpacity: 0.0
+      },
+      {
+        id: 'dark',
+        label: '🌙 แผนที่: มืด+เส้นไทย',
+        url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+        options: { subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18 },
+        fallbackUrl: '',
+        fallbackOptions: {},
+        landOpacity: 0.22,
+        neighborOpacity: 0.0
       },
       {
         id: 'satellite',
-        label: '🛰️ แผนที่: ดาวเทียม',
+        label: '🛰️ แผนที่: ดาวเทียม+เส้นไทย',
         url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
         options: { attribution: 'Tiles &copy; Esri', maxZoom: 17 },
-        cssClass: '',
         fallbackUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
         fallbackOptions: { attribution: '&copy; OpenStreetMap contributors', maxZoom: 18 },
-        fallbackClass: ''
+        landOpacity: 0.08,
+        neighborOpacity: 0.0
+      }
+    ];
+
+    // เส้นขอบประเทศไทยและประเทศเพื่อนบ้าน (Natural Earth Vector - แสดงผลได้ 100% ทุกอุปกรณ์รวมถึง iPhone Safari)
+    const THAILAND_OUTLINE_COORDS = [[14.273,105.219],[14.417,104.281],[14.226,102.988],[13.394,102.348],[12.187,102.585],[12.646,101.687],[12.627,100.832],[13.413,100.978],[13.407,100.098],[12.307,100.019],[10.846,99.479],[9.963,99.154],[9.239,99.222],[9.208,99.874],[8.295,100.28],[7.43,100.459],[6.857,101.017],[6.741,101.623],[6.222,102.141],[5.811,101.814],[5.691,101.154],[6.205,101.076],[6.643,100.26],[6.464,100.086],[6.848,99.691],[7.343,99.52],[7.908,98.988],[8.382,98.504],[7.795,98.34],[8.35,98.15],[8.974,98.259],[9.933,98.554],[10.961,99.038],[11.893,99.587],[12.805,99.196],[13.269,99.212],[13.828,99.098],[14.622,98.431],[15.124,98.192],[15.308,98.537],[16.178,98.903],[16.838,98.494],[17.568,97.859],[18.445,97.376],[18.627,97.798],[19.708,98.254],[19.753,98.96],[20.187,99.543],[20.418,100.116],[20.109,100.549],[19.508,100.606],[19.463,101.282],[18.409,101.036],[17.512,101.06],[18.109,102.114],[17.933,102.413],[17.962,102.999],[18.31,103.2],[18.241,103.956],[17.429,104.717],[16.442,104.779],[15.57,105.589],[14.724,105.544],[14.273,105.219]];
+    const NEIGHBOR_OUTLINE_COORDS = [[[20.418,100.116],[20.187,99.543],[19.753,98.96],[19.708,98.254],[18.627,97.798],[18.445,97.376],[17.568,97.859],[16.838,98.494],[16.178,98.903],[15.308,98.537],[15.124,98.192],[14.622,98.431],[13.828,99.098],[13.269,99.212],[12.805,99.196],[11.893,99.587],[10.961,99.038],[9.933,98.554],[10.675,98.457],[11.441,98.765],[12.033,98.428],[13.122,98.51],[13.64,98.104],[14.837,97.778],[16.101,97.597],[16.929,97.165],[16.427,96.506],[15.714,95.369],[15.803,94.808],[16.038,94.189],[17.277,94.533],[18.214,94.325],[19.366,93.541],[19.727,93.663],[19.855,93.078],[20.671,92.369],[21.475,92.303],[21.324,92.652],[22.041,92.673],[22.278,93.166],[22.703,93.06],[23.044,93.286],[24.079,93.325],[23.851,94.107],[24.675,94.553],[25.162,94.603],[26.001,95.155],[26.574,95.125],[27.265,96.419],[27.084,97.134],[27.699,97.052],[27.883,97.403],[28.262,97.327],[28.336,97.912],[27.747,98.246],[27.509,98.683],[26.744,98.712],[25.919,98.672],[25.084,97.725],[23.897,97.605],[24.063,98.66],[23.143,98.899],[22.949,99.532],[22.118,99.241],[21.743,99.983],[21.559,100.417],[21.85,101.15],[21.437,101.18],[20.786,100.329],[20.418,100.116]],[[14.202,107.383],[14.571,106.496],[13.881,106.044],[14.273,105.219],[14.724,105.544],[15.57,105.589],[16.442,104.779],[17.429,104.717],[18.241,103.956],[18.31,103.2],[17.962,102.999],[17.933,102.413],[18.109,102.114],[17.512,101.06],[18.409,101.036],[19.463,101.282],[19.508,100.606],[20.109,100.549],[20.418,100.116],[20.786,100.329],[21.437,101.18],[21.202,101.27],[21.174,101.803],[22.318,101.652],[22.465,102.17],[21.675,102.755],[20.767,103.204],[20.759,104.435],[19.887,104.823],[19.625,104.183],[19.265,103.897],[18.667,105.095],[17.485,105.926],[16.604,106.556],[15.909,107.313],[15.202,107.565],[14.202,107.383]],[[12.187,102.585],[13.394,102.348],[14.226,102.988],[14.417,104.281],[14.273,105.219],[13.881,106.044],[14.571,106.496],[14.202,107.383],[13.536,107.615],[12.337,107.491],[11.568,105.811],[10.962,106.25],[10.889,105.2],[10.487,104.334],[10.633,103.497],[11.154,103.091],[12.187,102.585]],[[6.464,100.086],[6.643,100.26],[6.205,101.076],[5.691,101.154],[5.811,101.814],[6.222,102.141],[6.128,102.371],[5.524,102.962],[4.855,103.381],[4.182,103.439],[3.727,103.332],[3.383,103.429],[2.791,103.502],[2.515,103.855],[1.631,104.248],[1.293,104.229],[1.226,103.52],[1.967,102.574],[2.761,101.391],[3.27,101.274],[3.939,100.695],[4.767,100.557],[5.312,100.197],[6.041,100.306],[6.464,100.086]],[[10.487,104.334],[10.889,105.2],[10.962,106.25],[11.568,105.811],[12.337,107.491],[13.536,107.615],[14.202,107.383],[15.202,107.565],[15.909,107.313],[16.604,106.556],[17.485,105.926],[18.667,105.095],[19.265,103.897],[19.625,104.183],[19.887,104.823],[20.759,104.435],[20.767,103.204],[21.675,102.755],[22.465,102.17],[22.709,102.707],[22.704,103.505],[22.819,104.477],[23.352,105.329],[22.977,105.811],[22.794,106.725],[22.218,106.567],[21.812,107.043],[21.552,108.05],[20.697,106.715],[19.752,105.882],[19.058,105.662],[18.004,106.427],[16.697,107.362],[16.08,108.269],[15.277,108.877],[13.426,109.335],[11.667,109.2],[11.008,108.366],[10.364,107.221],[9.531,106.405],[8.6,105.158],[9.241,104.795],[9.918,105.076],[10.487,104.334]]];
+    const THAILAND_ISLANDS = [
+      [[9.58, 99.96], [9.56, 100.08], [9.42, 100.03], [9.45, 99.92]],
+      [[12.14, 102.27], [12.11, 102.41], [11.96, 102.38], [12.01, 102.25]]
+    ];
+
+    // 4 โซนน่านน้ำประมงไทยแยกสีและป้ายชื่อชัดเจน
+    const MARINE_ZONES = [
+      {
+        id: 'UPPER_GULF',
+        name: 'อ่าวไทยตอนบน',
+        color: '#38bdf8',
+        labelPos: [13.02, 100.46],
+        provinces: 'สมุทรสาคร • สมุทรสงคราม • เพชรบุรี',
+        coords: [
+          [13.48, 100.02], [13.48, 100.96], [12.56, 100.90], [12.56, 99.95]
+        ]
+      },
+      {
+        id: 'EASTERN_GULF',
+        name: 'อ่าวไทยตะวันออก',
+        color: '#34d399',
+        labelPos: [11.78, 101.95],
+        provinces: 'ชลบุรี • ระยอง • จันทบุรี • ตราด',
+        coords: [
+          [12.64, 100.92], [12.65, 101.68], [12.22, 102.56],
+          [11.58, 102.86], [10.95, 102.30], [11.55, 101.26], [12.52, 100.92]
+        ]
+      },
+      {
+        id: 'CENTRAL_LOWER_GULF',
+        name: 'อ่าวไทยกลาง–ล่าง',
+        color: '#fbbf24',
+        labelPos: [9.15, 101.18],
+        provinces: 'ประจวบฯ • ชุมพร • สุราษฎร์ฯ • นครศรีฯ • สงขลา • ปัตตานี',
+        coords: [
+          [12.50, 99.96], [12.48, 100.88], [11.50, 101.22], [9.10, 101.82],
+          [6.45, 102.25], [6.24, 102.10], [6.86, 101.25], [7.40, 100.46],
+          [8.30, 100.28], [9.21, 99.87], [9.24, 99.22], [10.85, 99.48], [12.30, 100.01]
+        ]
+      },
+      {
+        id: 'ANDAMAN',
+        name: 'ทะเลอันดามัน',
+        color: '#c084fc',
+        labelPos: [8.45, 97.45],
+        provinces: 'ระนอง • พังงา • ภูเก็ต • กระบี่ • ตรัง • สตูล',
+        coords: [
+          [10.05, 98.58], [10.05, 97.28], [7.80, 97.08], [6.30, 98.75],
+          [6.58, 100.05], [7.35, 99.52], [7.91, 98.98], [8.35, 98.18], [8.97, 98.26]
+        ]
       }
     ];
 
@@ -754,6 +849,7 @@
 
       document.getElementById('zoneSelect').addEventListener('change', (e) => {
         currentZone = e.target.value;
+        highlightActiveMarineZone(currentZone);
         refreshAnalytics();
       });
       document.getElementById('speciesSelect').addEventListener('change', (e) => {
@@ -1169,9 +1265,36 @@
       refreshAnalytics();
     }
 
+    function updateVectorOpacityForStyle(styleObj) {
+      if (thailandPolyLayer) {
+        thailandPolyLayer.setStyle({
+          fillOpacity: styleObj.landOpacity,
+          color: styleObj.id === 'voyager' ? '#0284c7' : '#38bdf8',
+          weight: styleObj.id === 'vector_radar' ? 2.4 : 2.0
+        });
+      }
+      neighborPolyLayers.forEach(nb => {
+        nb.setStyle({
+          fillOpacity: styleObj.neighborOpacity,
+          opacity: styleObj.neighborOpacity > 0 ? 0.65 : 0.0
+        });
+      });
+    }
+
+    function highlightActiveMarineZone(zoneId) {
+      Object.entries(marineZonePolys).forEach(([id, poly]) => {
+        const isAll = !zoneId || zoneId === 'ALL';
+        const isActive = id === zoneId;
+        poly.setStyle({
+          weight: isActive ? 3.2 : (isAll ? 2.0 : 1.3),
+          opacity: isActive ? 1.0 : (isAll ? 0.90 : 0.45),
+          fillOpacity: isActive ? 0.36 : (isAll ? 0.22 : 0.08)
+        });
+      });
+    }
+
     function applyMapBaseLayer(styleObj, useFallback = false) {
       if (!leafletMap) return;
-      const mapEl = document.getElementById('leafletMap');
       const statusEl = document.getElementById('mapTileStatus');
 
       if (currentBaseLayer) {
@@ -1179,15 +1302,19 @@
         currentBaseLayer = null;
       }
 
-      mapEl.classList.remove('carto-boost', 'osm-dark-filter');
+      updateVectorOpacityForStyle(styleObj);
+
       const targetUrl = useFallback ? styleObj.fallbackUrl : styleObj.url;
       const targetOpts = useFallback ? styleObj.fallbackOptions : styleObj.options;
-      const targetClass = useFallback ? styleObj.fallbackClass : styleObj.cssClass;
-      if (targetClass) mapEl.classList.add(targetClass);
+
+      if (!targetUrl) {
+        if (statusEl) statusEl.textContent = 'แผนที่เส้นประเทศไทย + 4 โซนพร้อมใช้งาน ✓';
+        return;
+      }
 
       let errCount = 0;
       let loadedCount = 0;
-      if (statusEl) statusEl.textContent = useFallback ? 'สลับใช้แผนที่สำรอง OSM...' : 'กำลังโหลดแผนที่...';
+      if (statusEl) statusEl.textContent = useFallback ? 'สลับพื้นแผนที่สำรอง...' : 'กำลังโหลดพื้นแผนที่...';
 
       const layer = L.tileLayer(targetUrl, {
         ...targetOpts,
@@ -1198,7 +1325,7 @@
       layer.on('tileload', () => {
         loadedCount++;
         if (loadedCount === 1 && statusEl) {
-          statusEl.textContent = useFallback ? 'แผนที่สำรอง (OSM)' : 'โหลดแผนที่แล้ว ✓';
+          statusEl.textContent = 'โหลดพื้นแผนที่ + เส้นไทยแล้ว ✓';
         }
       });
 
@@ -1206,8 +1333,9 @@
         errCount++;
         if (!useFallback && errCount >= 2 && styleObj.fallbackUrl) {
           applyMapBaseLayer(styleObj, true);
-        } else if (useFallback && errCount >= 4 && statusEl) {
-          statusEl.textContent = 'ไม่สามารถโหลดพื้นแผนที่ได้ (ตรวจเน็ต)';
+        } else if (errCount >= 3) {
+          updateVectorOpacityForStyle(MAP_STYLES[0]);
+          if (statusEl) statusEl.textContent = 'แสดงโหมดเส้นประเทศไทย + 4 โซน ✓';
         }
       });
 
@@ -1226,11 +1354,7 @@
     function resetMapView() {
       if (!leafletMap) return;
       leafletMap.closePopup();
-      if (mapPinBounds && mapPinBounds.isValid()) {
-        leafletMap.fitBounds(mapPinBounds, { padding: [28, 28], maxZoom: 6.5, animate: true });
-      } else {
-        leafletMap.setView([10.0, 100.3], 5.5, { animate: true });
-      }
+      leafletMap.fitBounds([[5.4, 96.7], [20.6, 105.9]], { padding: [12, 12], animate: true });
     }
 
     function initLeafletRadarMap(data) {
@@ -1250,19 +1374,101 @@
       }
 
       leafletMap = L.map('leafletMap', {
-        center: [10.0, 100.3],
-        zoom: 5.5,
-        zoomSnap: 0.5,
+        center: [12.5, 100.8],
+        zoom: 5.2,
+        zoomSnap: 0.25,
         zoomControl: true,
         scrollWheelZoom: false,
         fadeAnimation: false,
         preferCanvas: false
       });
 
-      // Load primary dark basemap with automatic OSM dark-mode fallback
-      applyMapBaseLayer(MAP_STYLES[mapStyleIdx], false);
+      // 1) พื้นหลังประเทศเพื่อนบ้าน (ช่วยให้เห็นแนวชายฝั่งและอ่าวไทย-อันดามันชัดเจน)
+      neighborPolyLayers = [];
+      NEIGHBOR_OUTLINE_COORDS.forEach(ring => {
+        const nb = L.polygon(ring, {
+          color: '#1e3a5f',
+          weight: 1.0,
+          opacity: 0.65,
+          fillColor: '#0b223a',
+          fillOpacity: 0.72,
+          interactive: false
+        }).addTo(leafletMap);
+        neighborPolyLayers.push(nb);
+      });
 
-      // Closed Season Polygons Layer
+      // 2) เส้นขอบรูปประเทศไทย + เกาะหลัก (คมชัด มองเห็นทันทีทุกหน้าจอ)
+      thailandPolyLayer = L.polygon(THAILAND_OUTLINE_COORDS, {
+        color: '#38bdf8',
+        weight: 2.4,
+        opacity: 0.98,
+        fillColor: '#133152',
+        fillOpacity: 0.86,
+        interactive: false
+      }).addTo(leafletMap);
+
+      THAILAND_ISLANDS.forEach(isl => {
+        L.polygon(isl, {
+          color: '#38bdf8',
+          weight: 1.4,
+          fillColor: '#133152',
+          fillOpacity: 0.85,
+          interactive: false
+        }).addTo(leafletMap);
+      });
+
+      L.marker([15.85, 101.1], {
+        interactive: false,
+        icon: L.divIcon({
+          className: '',
+          html: '<div class="thailand-title-label">ประเทศไทย</div>',
+          iconSize: [0, 0]
+        })
+      }).addTo(leafletMap);
+
+      // 3) 4 โซนน่านน้ำประมงแยกสี + ป้ายชื่อ + คลิกสลับโซนได้ทันที
+      marineZonePolys = {};
+      const marineZoneLayer = L.layerGroup();
+      MARINE_ZONES.forEach(z => {
+        const zPoly = L.polygon(z.coords, {
+          color: z.color,
+          weight: 2.0,
+          opacity: 0.90,
+          fillColor: z.color,
+          fillOpacity: 0.22
+        });
+        zPoly.bindPopup(`
+          <div style="font-size:12px;">
+            <strong style="color:${z.color};">🌊 ${escHtml(z.name)}</strong><br/>
+            <span style="color:#cbd5e1;">${escHtml(z.provinces)}</span>
+          </div>
+        `);
+        zPoly.on('click', () => {
+          const sel = document.getElementById('zoneSelect');
+          if (sel) {
+            sel.value = z.id;
+            sel.dispatchEvent(new Event('change'));
+          }
+        });
+        zPoly.addTo(marineZoneLayer);
+        marineZonePolys[z.id] = zPoly;
+
+        L.marker(z.labelPos, {
+          interactive: false,
+          icon: L.divIcon({
+            className: '',
+            html: `<div class="zone-map-label" style="border-color:${z.color}; color:${z.color};">${escHtml(z.name)}</div>`,
+            iconSize: [0, 0]
+          })
+        }).addTo(marineZoneLayer);
+      });
+      marineZoneLayer.addTo(leafletMap);
+
+      // Apply selected base style (default: crisp vector Thailand + 4 zones)
+      applyMapBaseLayer(MAP_STYLES[mapStyleIdx], false);
+      highlightActiveMarineZone(currentZone);
+
+      // 4) เขตปิดอ่าว (เปิด/ปิดได้)
       closedZoneLayerGroup = L.layerGroup();
       if (data && Array.isArray(data.closed_season_zones) && data.closed_season_zones.length) {
         data.closed_season_zones.forEach(cz => {
@@ -1272,7 +1478,7 @@
             weight: cz.active_now ? 2.5 : 1.5,
             dashArray: cz.active_now ? null : '5, 5',
             fillColor: cz.color || '#f43f5e',
-            fillOpacity: cz.active_now ? 0.28 : 0.12
+            fillOpacity: cz.active_now ? 0.30 : 0.10
           });
           poly.bindPopup(`
             <div style="font-size:12px;">
@@ -1286,7 +1492,7 @@
       }
       if (showClosedZones) closedZoneLayerGroup.addTo(leafletMap);
 
-      // 19 Coastal Province Markers
+      // 5) หมุด 19 จังหวัดประมงชายฝั่ง
       pinMarkers = [];
       pinMetaList = [];
       const validLatLngs = [];
@@ -1302,14 +1508,14 @@
           }
           validLatLngs.push([lat, lon]);
           const color = p.alert_level === 'warning' ? '#f43f5e' : (p.alert_level === 'hot' ? '#f59e0b' : '#22d3ee');
-          const baseRadius = p.alert_level === 'warning' ? 8.5 : 7;
+          const baseRadius = p.alert_level === 'warning' ? 8 : 6.5;
 
           const marker = L.circleMarker([lat, lon], {
             radius: baseRadius,
             color: '#ffffff',
             weight: 1.8,
             fillColor: color,
-            fillOpacity: 0.92
+            fillOpacity: 0.95
           }).addTo(leafletMap);
 
           marker.bindPopup(`
@@ -1327,10 +1533,11 @@
 
       if (validLatLngs.length >= 2) {
         mapPinBounds = L.latLngBounds(validLatLngs);
-        leafletMap.fitBounds(mapPinBounds, { padding: [28, 28], maxZoom: 6.5 });
       }
 
-      // Ensure Leaflet computes exact pixel size after fonts/layout settle
+      // จัดเฟรมให้เห็นรูปประเทศไทยทั้งประเทศพร้อม 4 โซนทันที
+      leafletMap.fitBounds([[5.4, 96.7], [20.6, 105.9]], { padding: [12, 12] });
+
       const mapEl = document.getElementById('leafletMap');
       const triggerInvalidate = () => {
         if (leafletMap) leafletMap.invalidateSize(true);
@@ -1509,6 +1716,7 @@
       document.getElementById('pinSwitchZoneBtn').onclick = () => {
         currentZone = p.zone_en;
         document.getElementById('zoneSelect').value = p.zone_en;
+        highlightActiveMarineZone(currentZone);
         refreshAnalytics();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
