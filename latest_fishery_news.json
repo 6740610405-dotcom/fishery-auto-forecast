@@ -2,7 +2,7 @@
   "meta": {
     "app_name": "FISHERY FORECAST & OCEAN PULSE THAI v4.1",
     "date": "2026-12-15",
-    "updated_at": "15 Dec 2026 • 10:40 น.",
+    "updated_at": "15 Dec 2026 • 10:43 น.",
     "run_mode": "full",
     "pipeline_version": "4.1-production",
     "live_diesel_thb": 38.64,
@@ -454,7 +454,7 @@
       "wind_kmh": 6.0,
       "is_closed_now": false,
       "alert_level": "warning",
-      "news_count": 2,
+      "news_count": 3,
       "headline": "“วัชระพล” ชี้ข่าวเก่าสารตกค้างปลาทูแม่กลอง ยันผลตรวจไม่เกินมาตรฐาน กรมประมงย้ำต่ำกว่าเกณฑ์ เฝ้าระวังโลหะหนักทะเลไทย"
     },
     {
@@ -821,6 +821,54 @@
       "source": "topnews.co.th",
       "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBBY09qQjBuMkdhcDdoMk5Ba1lKTnh3Mjd6OTdET20zdVd2aUU1akpEYlBEZy1Tc2pscFNQdmd2ZlBHUGMxeEZRV3gxMk14Nm8?oc=5",
       "published": "Sat, 05 Dec 2026 09:28:57 GMT",
+      "province": "ภาพรวมประเทศ",
+      "region": "ภาพรวมทั้งประเทศ",
+      "zone_en": "ALL",
+      "category": "ความเคลื่อนไหวชาวเล",
+      "urgency": "normal"
+    },
+    {
+      "id": "news-9",
+      "title": "เคลียร์ชัดปมปลาทูแม่กลอง! กรมประมง สั่งตรวจซ้ำรู้ผลไม่เกิน 7 ธ.ค.นี้",
+      "source": "ททบ. 5",
+      "url": "https://news.google.com/rss/articles/CBMipwZBVV95cUxPa3FxT25BUlpWazNOUGFtemo4enBlV0U2bHNzUGgyeWtQdENRNHFrZkYzOGpoaTFWNE10WWdLbWh6N3ZVR3lRdEladm5uRGxmM2s3Wm1TX2xGSXp4S0FVR2xNWFZDZGEzU0dWNmhNeVZFbElZbUc3Q0dHRnhTOFNubkpLZzIzODBNRzRPRzM5UmpiS1FrQlp3dEhjM2ZkTXF0dXFjYzE5NW4yMlpqSVVKbVZUS05iUDJ3NjI0LUR1U1J3bnVKeEhXZ0Z5dUVmR1ZGemQ2MmJkbnB1YzNodHFkZkNPMVlvZW02QS1Ja2dRNVVTZzc2TmEyU2xWN2FyelZlLWhIMGZjSXdEWnBObEQzRWpweUxiQ1M2blRLWk9tSUoyNmgyNU8wYjIxOG5TQVF3MnFWdFU3Zi04MDlWU2YzdXBoVWg2a1BZbE1YSkFuMld6TG5RbXpiSTlIZlZ2LWthQWtjMWhWMVphdkNNYWt3dnYwR2JkcFVUZnd6S3BwdTBnZVBKRVlPZG9rallUeUNNZnVvZHhlZ0Y3b1VTdU5GNWV2aU8zamtLMVRWWms2VkFDa1M3M0hLTUlFNW1ZUzEtZzZ0ZlExdFdzQ1hxeE5uVGh4NGhFRjk2dmxJdjhkcFRtN2hlREJkSWp3cHlVOUtWYVppeG5CRVk1dTNxSmpfVEhEYkRCVWY1TWt0NTFqTW5HRXdmNVp1dWgyNTBzUTJ2NHQyMzdRdldabFFvWHA1Z0N1MDFQcExCMDRHUmE2ejRUOUcyV1Y5SGFaNTJQQW5vNjkzZ0VHc0doUzlUdHYyREZURGJHamZpV3Z6bEtEYlJ0TmRQRGdLZjc2VUdTeFZ6c1ZlSUR0SXJWUWtKV3VWTFhwOG5DU3NPUlNrUUV1ODBoRFNlYlloTXdOVDkwRUpNeXBEWk9DQXNwbnR0bnRCWXdGMF80NmlGWmttZGdPaUZYVzN5TFNRWkJ2UHRNWVJ0RkFEYjNWNWlyNzU0M1dyb3dzMGt2MWVBaEItZ25KVGJhX1UxS3ZjcEFoRGtyY0NpbUVMS0dBMVI3YVRLYlcxaXcxQ2VmNnM?oc=5",
+      "published": "Fri, 04 Dec 2026 04:34:00 GMT",
+      "province": "สมุทรสงคราม",
+      "region": "อ่าวไทยตอนบน",
+      "zone_en": "UPPER_GULF",
+      "category": "นโยบาย & อนุรักษ์",
+      "urgency": "normal"
+    },
+    {
+      "id": "news-10",
+      "title": "รัฐบาล ยัน ผลตรวจโลหะหนักปี 69 ในปลาทะเล 4 จังหวัด ต่ำกว่าเกณฑ์มาตรฐานทุกตัวอย่าง",
+      "source": "www.thairath.co.th",
+      "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE05X1o3VWUtOFNSaE9DUzFaUlRRa1VpT0N1VDQzdEhSZ2JCSVdYc3lScm82bWhwOUhVQ2c1bTlxazVMTVBaQU5UZlZWcFBWaGN1c0t1OUUwYnhoU1E?oc=5",
+      "published": "Sat, 05 Dec 2026 08:00:00 GMT",
+      "province": "ภาพรวมประเทศ",
+      "region": "ภาพรวมทั้งประเทศ",
+      "zone_en": "ALL",
+      "category": "ความเคลื่อนไหวชาวเล",
+      "urgency": "normal"
+    },
+    {
+      "id": "news-11",
+      "title": "คอมเมนต์เอกฉันท์! กรมประมง เปิดตัวแอปฯ AI จำแนกปลา เจอทดสอบจริงสับสนกุ้งเป็นปลาทู ข้อมูลยังคลาดเคลื่อน-ไม่เสถียร | THE ROOM 44 CHANNEL",
+      "source": "LINE TODAY",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5tYjZiYTUwS09Pb08xTTJLMk1lVURCYU9Ia2xXZ25tZHV6Mmw1bjVvNXF4b2J5OTZaWjJ3MS1EZGYxTURBZTZuUVJhc25BU3JSa2NCbzNB?oc=5",
+      "published": "Fri, 01 May 2026 07:00:00 GMT",
+      "province": "ภาพรวมประเทศ",
+      "region": "ภาพรวมทั้งประเทศ",
+      "zone_en": "ALL",
+      "category": "ตลาด & ราคาสัตว์น้ำ",
+      "urgency": "normal"
+    },
+    {
+      "id": "news-12",
+      "title": "หมูเนื้อแดงล้วน 120 บาท/กิโลกรัม อกไก่ 80 บาท/กิโลกรัม ปลาดุก 60 บาท/กิโลกรัม",
+      "source": "bangkokbiznews",
+      "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1ET3J3a01nUVpxYkpyWUw0V3JWZkY5SzVENXd3SkxTZnowc3loLTkyejctRldmcFA5TkZDbVhUNjhkMVJkOEV5clFYbjMzYXh6ZjVwVlhEX21OZjlW?oc=5",
+      "published": "Fri, 04 Dec 2026 09:01:00 GMT",
       "province": "ภาพรวมประเทศ",
       "region": "ภาพรวมทั้งประเทศ",
       "zone_en": "ALL",
