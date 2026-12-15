@@ -2,7 +2,7 @@
   "meta": {
     "app_name": "FISHERY FORECAST & OCEAN PULSE THAI v4.1",
     "date": "2026-12-15",
-    "updated_at": "15 Dec 2026 • 10:43 น.",
+    "updated_at": "15 Dec 2026 • 11:09 น.",
     "run_mode": "full",
     "pipeline_version": "4.1-production",
     "live_diesel_thb": 38.64,
@@ -22,31 +22,31 @@
       "province": "สมุทรสาคร",
       "zone_en": "UPPER_GULF",
       "wave_height_m": 0.14,
-      "wind_kmh": 6.0
+      "wind_kmh": 7.0
     },
     {
       "province": "ตราด",
       "zone_en": "EASTERN_GULF",
       "wave_height_m": 0.08,
-      "wind_kmh": 6.2
+      "wind_kmh": 4.8
     },
     {
       "province": "สุราษฎร์ธานี",
       "zone_en": "CENTRAL_LOWER_GULF",
       "wave_height_m": 0.44,
-      "wind_kmh": 17.7
+      "wind_kmh": 18.6
     },
     {
       "province": "สงขลา",
       "zone_en": "CENTRAL_LOWER_GULF",
       "wave_height_m": 0.92,
-      "wind_kmh": 21.9
+      "wind_kmh": 21.4
     },
     {
       "province": "ภูเก็ต",
       "zone_en": "ANDAMAN",
       "wave_height_m": 0.56,
-      "wind_kmh": 13.6
+      "wind_kmh": 12.7
     }
   ],
   "closed_season_zones": [
@@ -435,7 +435,7 @@
       "x": 212,
       "y": 258,
       "wave_height_m": 0.14,
-      "wind_kmh": 6.0,
+      "wind_kmh": 7.0,
       "is_closed_now": false,
       "alert_level": "warning",
       "news_count": 1,
@@ -451,11 +451,11 @@
       "x": 198,
       "y": 270,
       "wave_height_m": 0.14,
-      "wind_kmh": 6.0,
+      "wind_kmh": 7.0,
       "is_closed_now": false,
       "alert_level": "warning",
       "news_count": 3,
-      "headline": "“วัชระพล” ชี้ข่าวเก่าสารตกค้างปลาทูแม่กลอง ยันผลตรวจไม่เกินมาตรฐาน กรมประมงย้ำต่ำกว่าเกณฑ์ เฝ้าระวังโลหะหนักทะเลไทย"
+      "headline": "กรมประมงเผยผลตรวจสัตว์น้ำอ่าวแม่กลอง 12 ชนิด ปลอดโลหะหนักเกินมาตรฐาน เดินหน้าตรวจเข้มทั่วทะเลไทย"
     },
     {
       "province": "เพชรบุรี",
@@ -467,11 +467,11 @@
       "x": 192,
       "y": 302,
       "wave_height_m": 0.14,
-      "wind_kmh": 6.0,
+      "wind_kmh": 7.0,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "ท่าเรือบ้านแหลม-ชะอำ คลื่นสูง 0.14 ม. ลม 6.0 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "ท่าเรือบ้านแหลม-ชะอำ คลื่นสูง 0.14 ม. ลม 7.0 กม./ชม. เรือประมงทำการปกติ"
     },
     {
       "province": "ประจวบคีรีขันธ์",
@@ -483,11 +483,11 @@
       "x": 182,
       "y": 368,
       "wave_height_m": 0.92,
-      "wind_kmh": 21.9,
+      "wind_kmh": 21.4,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "ท่าเรือคลองวาฬ-ปราณบุรี คลื่นสูง 0.92 ม. ลม 21.9 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "ท่าเรือคลองวาฬ-ปราณบุรี คลื่นสูง 0.92 ม. ลม 21.4 กม./ชม. เรือประมงทำการปกติ"
     },
     {
       "province": "ชลบุรี",
@@ -499,11 +499,11 @@
       "x": 248,
       "y": 278,
       "wave_height_m": 0.08,
-      "wind_kmh": 6.2,
+      "wind_kmh": 4.8,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "สะพานปลาอ่างศิลา-แสมสาร คลื่นสูง 0.08 ม. ลม 6.2 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "สะพานปลาอ่างศิลา-แสมสาร คลื่นสูง 0.08 ม. ลม 4.8 กม./ชม. เรือประมงทำการปกติ"
     },
     {
       "province": "ระยอง",
@@ -515,11 +515,11 @@
       "x": 272,
       "y": 302,
       "wave_height_m": 0.08,
-      "wind_kmh": 6.2,
+      "wind_kmh": 4.8,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "ท่าเรือบ้านเพ-ปากน้ำประแส คลื่นสูง 0.08 ม. ลม 6.2 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "ท่าเรือบ้านเพ-ปากน้ำประแส คลื่นสูง 0.08 ม. ลม 4.8 กม./ชม. เรือประมงทำการปกติ"
     },
     {
       "province": "จันทบุรี",
@@ -531,11 +531,11 @@
       "x": 305,
       "y": 312,
       "wave_height_m": 0.08,
-      "wind_kmh": 6.2,
+      "wind_kmh": 4.8,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "ท่าเรือปากน้ำแหลมสิงห์ คลื่นสูง 0.08 ม. ลม 6.2 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "ท่าเรือปากน้ำแหลมสิงห์ คลื่นสูง 0.08 ม. ลม 4.8 กม./ชม. เรือประมงทำการปกติ"
     },
     {
       "province": "ตราด",
@@ -547,11 +547,11 @@
       "x": 334,
       "y": 334,
       "wave_height_m": 0.08,
-      "wind_kmh": 6.2,
+      "wind_kmh": 4.8,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "ท่าเรือคลองใหญ่ คลื่นสูง 0.08 ม. ลม 6.2 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "ท่าเรือคลองใหญ่ คลื่นสูง 0.08 ม. ลม 4.8 กม./ชม. เรือประมงทำการปกติ"
     },
     {
       "province": "ชุมพร",
@@ -563,11 +563,11 @@
       "x": 172,
       "y": 442,
       "wave_height_m": 0.92,
-      "wind_kmh": 21.9,
+      "wind_kmh": 21.4,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "ท่าเรือปากน้ำชุมพร คลื่นสูง 0.92 ม. ลม 21.9 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "ท่าเรือปากน้ำชุมพร คลื่นสูง 0.92 ม. ลม 21.4 กม./ชม. เรือประมงทำการปกติ"
     },
     {
       "province": "สุราษฎร์ธานี",
@@ -579,11 +579,11 @@
       "x": 185,
       "y": 505,
       "wave_height_m": 0.44,
-      "wind_kmh": 17.7,
+      "wind_kmh": 18.6,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "ท่าเรือดอนสัก-อ่าวบ้านดอน คลื่นสูง 0.44 ม. ลม 17.7 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "ท่าเรือดอนสัก-อ่าวบ้านดอน คลื่นสูง 0.44 ม. ลม 18.6 กม./ชม. เรือประมงทำการปกติ"
     },
     {
       "province": "นครศรีธรรมราช",
@@ -595,11 +595,11 @@
       "x": 214,
       "y": 545,
       "wave_height_m": 0.92,
-      "wind_kmh": 21.9,
+      "wind_kmh": 21.4,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "ท่าเรือปากพนัง-ขนอม คลื่นสูง 0.92 ม. ลม 21.9 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "ท่าเรือปากพนัง-ขนอม คลื่นสูง 0.92 ม. ลม 21.4 กม./ชม. เรือประมงทำการปกติ"
     },
     {
       "province": "สงขลา",
@@ -611,11 +611,11 @@
       "x": 242,
       "y": 612,
       "wave_height_m": 0.92,
-      "wind_kmh": 21.9,
+      "wind_kmh": 21.4,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "ท่าเทียบเรือประมงสงขลา คลื่นสูง 0.92 ม. ลม 21.9 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "ท่าเทียบเรือประมงสงขลา คลื่นสูง 0.92 ม. ลม 21.4 กม./ชม. เรือประมงทำการปกติ"
     },
     {
       "province": "ปัตตานี",
@@ -627,11 +627,11 @@
       "x": 275,
       "y": 635,
       "wave_height_m": 0.92,
-      "wind_kmh": 21.9,
+      "wind_kmh": 21.4,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "สะพานปลาปัตตานี คลื่นสูง 0.92 ม. ลม 21.9 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "สะพานปลาปัตตานี คลื่นสูง 0.92 ม. ลม 21.4 กม./ชม. เรือประมงทำการปกติ"
     },
     {
       "province": "ระนอง",
@@ -643,11 +643,11 @@
       "x": 146,
       "y": 465,
       "wave_height_m": 0.56,
-      "wind_kmh": 13.6,
+      "wind_kmh": 12.7,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "ท่าเทียบเรือประมงระนอง คลื่นสูง 0.56 ม. ลม 13.6 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "ท่าเทียบเรือประมงระนอง คลื่นสูง 0.56 ม. ลม 12.7 กม./ชม. เรือประมงทำการปกติ"
     },
     {
       "province": "พังงา",
@@ -659,11 +659,11 @@
       "x": 135,
       "y": 525,
       "wave_height_m": 0.56,
-      "wind_kmh": 13.6,
+      "wind_kmh": 12.7,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "ท่าเรือคุระบุรี-ทับละมุ คลื่นสูง 0.56 ม. ลม 13.6 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "ท่าเรือคุระบุรี-ทับละมุ คลื่นสูง 0.56 ม. ลม 12.7 กม./ชม. เรือประมงทำการปกติ"
     },
     {
       "province": "ภูเก็ต",
@@ -675,11 +675,11 @@
       "x": 132,
       "y": 558,
       "wave_height_m": 0.56,
-      "wind_kmh": 13.6,
+      "wind_kmh": 12.7,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "ท่าเทียบเรือประมงภูเก็ต คลื่นสูง 0.56 ม. ลม 13.6 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "ท่าเทียบเรือประมงภูเก็ต คลื่นสูง 0.56 ม. ลม 12.7 กม./ชม. เรือประมงทำการปกติ"
     },
     {
       "province": "กระบี่",
@@ -691,11 +691,11 @@
       "x": 156,
       "y": 556,
       "wave_height_m": 0.56,
-      "wind_kmh": 13.6,
+      "wind_kmh": 12.7,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "ท่าเรือคลองจิหลาด-ลันตา คลื่นสูง 0.56 ม. ลม 13.6 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "ท่าเรือคลองจิหลาด-ลันตา คลื่นสูง 0.56 ม. ลม 12.7 กม./ชม. เรือประมงทำการปกติ"
     },
     {
       "province": "ตรัง",
@@ -707,11 +707,11 @@
       "x": 175,
       "y": 592,
       "wave_height_m": 0.56,
-      "wind_kmh": 13.6,
+      "wind_kmh": 12.7,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "ท่าเรือกันตัง คลื่นสูง 0.56 ม. ลม 13.6 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "ท่าเรือกันตัง คลื่นสูง 0.56 ม. ลม 12.7 กม./ชม. เรือประมงทำการปกติ"
     },
     {
       "province": "สตูล",
@@ -723,11 +723,11 @@
       "x": 198,
       "y": 630,
       "wave_height_m": 0.56,
-      "wind_kmh": 13.6,
+      "wind_kmh": 12.7,
       "is_closed_now": false,
       "alert_level": "normal",
       "news_count": 0,
-      "headline": "ท่าเรือตำมะลัง-ปากบารา คลื่นสูง 0.56 ม. ลม 13.6 กม./ชม. เรือประมงทำการปกติ"
+      "headline": "ท่าเรือตำมะลัง-ปากบารา คลื่นสูง 0.56 ม. ลม 12.7 กม./ชม. เรือประมงทำการปกติ"
     }
   ],
   "news_feed": [
@@ -793,18 +793,6 @@
     },
     {
       "id": "news-6",
-      "title": "“วัชระพล” ชี้ข่าวเก่าสารตกค้างปลาทูแม่กลอง ยันผลตรวจไม่เกินมาตรฐาน กรมประมงย้ำต่ำกว่าเกณฑ์ เฝ้าระวังโลหะหนักทะเลไทย",
-      "source": "ผู้จัดการออนไลน์",
-      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9YMl93VXlnWnlDNXRERDhyUWFwbTJ2MExGVGVKYUVxZ25kak94c015SmlaY0RKUmdoSk81eUFPZVUwOVViN1BIOEMzZ3Vtc0lMTFctMzMwVmtKcDV4RVlPcw?oc=5",
-      "published": "Fri, 04 Dec 2026 08:04:00 GMT",
-      "province": "สมุทรสงคราม",
-      "region": "อ่าวไทยตอนบน",
-      "zone_en": "UPPER_GULF",
-      "category": "เตือนภัย & สภาพอากาศ",
-      "urgency": "high"
-    },
-    {
-      "id": "news-7",
       "title": "กรมประมงเผยผลตรวจสัตว์น้ำอ่าวแม่กลอง 12 ชนิด ปลอดโลหะหนักเกินมาตรฐาน เดินหน้าตรวจเข้มทั่วทะเลไทย",
       "source": "ข่าวสด",
       "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE8yTHFySlhzQXhIakY4eTFBN3o2Tm5jN29RQW1oZkhiZ2p1czd5cVJ6dExYN3VVTElXWEpHRHRsaUtpLVNJSF85QWMyaUtNNTJPQWF0SkVvZm54TXMzYUR6TVIxYWdUR3JDZG0weUJkODdTTXlic0JVaUxR?oc=5",
@@ -814,6 +802,18 @@
       "zone_en": "UPPER_GULF",
       "category": "นโยบาย & อนุรักษ์",
       "urgency": "normal"
+    },
+    {
+      "id": "news-7",
+      "title": "“วัชระพล” ชี้ข่าวเก่าสารตกค้างปลาทูแม่กลอง ยันผลตรวจไม่เกินมาตรฐาน กรมประมงย้ำต่ำกว่าเกณฑ์ เฝ้าระวังโลหะหนักทะเลไทย",
+      "source": "ผู้จัดการออนไลน์",
+      "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9YMl93VXlnWnlDNXRERDhyUWFwbTJ2MExGVGVKYUVxZ25kak94c015SmlaY0RKUmdoSk81eUFPZVUwOVViN1BIOEMzZ3Vtc0lMTFctMzMwVmtKcDV4RVlPcw?oc=5",
+      "published": "Fri, 04 Dec 2026 08:04:00 GMT",
+      "province": "สมุทรสงคราม",
+      "region": "อ่าวไทยตอนบน",
+      "zone_en": "UPPER_GULF",
+      "category": "เตือนภัย & สภาพอากาศ",
+      "urgency": "high"
     },
     {
       "id": "news-8",
