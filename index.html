@@ -7,8 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
@@ -23,17 +23,44 @@
     .glass-card {
       background: rgba(15, 35, 62, 0.72);
       backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid rgba(56, 189, 248, 0.22);
+      box-shadow: 0 12px 32px rgba(2, 8, 23, 0.45);
+    }
+    /* Map card avoids backdrop-filter to prevent iOS Safari blank-tile compositing bug */
+    .map-card {
+      background: rgba(11, 28, 52, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.25);
       box-shadow: 0 12px 32px rgba(2, 8, 23, 0.45);
     }
     .glass-sub {
       background: rgba(8, 22, 42, 0.65);
       border: 1px solid rgba(148, 163, 184, 0.16);
     }
-    /* Leaflet Dark Popup & Map */
+    /* Leaflet Map & Tailwind Preflight Overrides */
     #leafletMap {
-      background: #061426;
-      z-index: 10;
+      background: #07192f;
+      width: 100%;
+      height: 380px;
+      z-index: 1;
+      isolation: isolate;
+    }
+    @media (min-width: 768px) {
+      #leafletMap {
+        height: 420px;
+      }
+    }
+    #leafletMap .leaflet-tile,
+    #leafletMap .leaflet-tile-pane img {
+      max-width: none !important;
+      max-height: none !important;
+      display: block !important;
+    }
+    #leafletMap.carto-boost .leaflet-tile-pane {
+      filter: brightness(1.42) contrast(1.14) saturate(1.1);
+    }
+    #leafletMap.osm-dark-filter .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(190deg) brightness(92%) contrast(92%) saturate(85%);
     }
     .leaflet-popup-content-wrapper {
       background: #0b1e38;
@@ -43,6 +70,14 @@
       font-family: 'Prompt', sans-serif;
     }
     .leaflet-popup-tip { background: #0b1e38; }
+    .leaflet-control-attribution {
+      background: rgba(4, 13, 26, 0.78) !important;
+      color: #94a3b8 !important;
+      font-size: 10px !important;
+    }
+    .leaflet-control-attribution a {
+      color: #38bdf8 !important;
+    }
     /* 3D Flip Card */
     .flip-perspective { perspective: 1200px; }
     .flip-inner {
@@ -353,13 +388,19 @@
     <!-- SECTION 5: INTERACTIVE LEAFLET MAP + CLOSED SEASON ZONES + 3D RPG SPECIES CARD -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <!-- Real Interactive Leaflet Thai Marine Radar Map -->
-      <div class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5">
+      <div class="lg:col-span-7 map-card rounded-2xl p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h3 class="text-base font-bold text-white">🗺️ แผนที่เรดาร์น่านน้ำไทย 19 จังหวัด & เขตปิดอ่าว (Leaflet.js)</h3>
             <p class="text-xs text-slate-400">คลิกที่หมุดท่าเทียบเรือประมงเพื่อดูคลื่นลม ข่าวพื้นที่ และสลับโซนพยากรณ์</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="mapStyleBtn" onclick="cycleMapBaseLayer()" class="text-xs px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 font-semibold transition">
+              🌙 แผนที่: มืด
+            </button>
+            <button onclick="resetMapView()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-semibold transition">
+              🔄 รีเซ็ต
+            </button>
             <button id="toggleClosedZonesBtn" onclick="toggleClosedSeasonLayer()" class="text-xs px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 font-semibold transition">
               🚫 เขตปิดอ่าว: เปิด
             </button>
@@ -367,8 +408,18 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
-          <div class="md:col-span-7 rounded-2xl overflow-hidden border border-cyan-500/25 min-h-[340px] relative">
-            <div id="leafletMap" class="w-full h-full min-h-[340px]"></div>
+          <div class="md:col-span-7 flex flex-col gap-2">
+            <div class="rounded-2xl border border-cyan-500/30 relative" style="overflow:hidden;">
+              <div id="leafletMap"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-300">
+              <div class="flex flex-wrap items-center gap-3">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span> ปกติ</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> ข่าวเด่น</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block"></span> เตือนคลื่นลม</span>
+              </div>
+              <span id="mapTileStatus" class="text-[10px] text-cyan-300/80">พร้อมใช้งาน</span>
+            </div>
           </div>
 
           <div class="md:col-span-5 flex flex-col justify-between space-y-3">
@@ -388,7 +439,7 @@
               </button>
             </div>
 
-            <div id="pinQuickList" class="grid grid-cols-2 gap-1.5 max-h-40 overflow-y-auto pr-1"></div>
+            <div id="pinQuickList" class="grid grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-1"></div>
           </div>
         </div>
       </div>
@@ -590,9 +641,48 @@
     let lagChartInst = null;
 
     let leafletMap = null;
+    let currentBaseLayer = null;
+    let mapResizeObserver = null;
     let closedZoneLayerGroup = null;
     let showClosedZones = true;
     let pinMarkers = [];
+    let pinMetaList = [];
+    let selectedPinIdx = -1;
+    let mapPinBounds = null;
+    let mapStyleIdx = 0;
+
+    const MAP_STYLES = [
+      {
+        id: 'dark',
+        label: '🌙 แผนที่: มืด',
+        url: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}.png',
+        options: { subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18 },
+        cssClass: 'carto-boost',
+        fallbackUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        fallbackOptions: { attribution: '&copy; OpenStreetMap contributors', maxZoom: 18 },
+        fallbackClass: 'osm-dark-filter'
+      },
+      {
+        id: 'light',
+        label: '🗺️ แผนที่: สว่าง',
+        url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        options: { attribution: '&copy; OpenStreetMap contributors', maxZoom: 18 },
+        cssClass: '',
+        fallbackUrl: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png',
+        fallbackOptions: { subdomains: 'abcd', attribution: '&copy; OpenStreetMap &copy; CARTO', maxZoom: 18 },
+        fallbackClass: ''
+      },
+      {
+        id: 'satellite',
+        label: '🛰️ แผนที่: ดาวเทียม',
+        url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        options: { attribution: 'Tiles &copy; Esri', maxZoom: 17 },
+        cssClass: '',
+        fallbackUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        fallbackOptions: { attribution: '&copy; OpenStreetMap contributors', maxZoom: 18 },
+        fallbackClass: ''
+      }
+    ];
 
     let currentZone = 'ALL';
     let currentSpecies = 'ปลาทู';
@@ -657,6 +747,9 @@
 
       if (newsPayload) {
         renderOceanPulse(newsPayload);
+      } else {
+        // Initialize base map even if JSON fails to load
+        initLeafletRadarMap({ radar_pins: [], closed_season_zones: [] });
       }
 
       document.getElementById('zoneSelect').addEventListener('change', (e) => {
@@ -769,7 +862,7 @@
           ? 'คำแนะนำ: ราคาคาดว่าจะปรับตัวขึ้น แนะนำล็อกออเดอร์หรือทยอยสต็อกห้องเย็นไว้ล่วงหน้าเพื่อลดต้นทุน'
           : 'คำแนะนำ: ราคาขยับขึ้นเล็กน้อย หากมีห้องเย็นพร้อมสามารถล็อกบางส่วนไว้ก่อนได้';
       } else {
-        diffBox.className = 'rounded-xl p-3 bg-cyan-500/15 border border-cyan-400/35 text-xs';
+        diffBox.className = 'rounded-xl p-3 bg-cyan-500/15 border border-cyan-400/30 text-xs';
         diffTitle.textContent = '⚖️ งบประมาณคาดการณ์ใกล้เคียงเดิม';
         diffAmount.className = 'text-sm font-extrabold text-cyan-300';
         diffAmount.textContent = '0 บ. (0.0%)';
@@ -1076,35 +1169,110 @@
       refreshAnalytics();
     }
 
+    function applyMapBaseLayer(styleObj, useFallback = false) {
+      if (!leafletMap) return;
+      const mapEl = document.getElementById('leafletMap');
+      const statusEl = document.getElementById('mapTileStatus');
+
+      if (currentBaseLayer) {
+        leafletMap.removeLayer(currentBaseLayer);
+        currentBaseLayer = null;
+      }
+
+      mapEl.classList.remove('carto-boost', 'osm-dark-filter');
+      const targetUrl = useFallback ? styleObj.fallbackUrl : styleObj.url;
+      const targetOpts = useFallback ? styleObj.fallbackOptions : styleObj.options;
+      const targetClass = useFallback ? styleObj.fallbackClass : styleObj.cssClass;
+      if (targetClass) mapEl.classList.add(targetClass);
+
+      let errCount = 0;
+      let loadedCount = 0;
+      if (statusEl) statusEl.textContent = useFallback ? 'สลับใช้แผนที่สำรอง OSM...' : 'กำลังโหลดแผนที่...';
+
+      const layer = L.tileLayer(targetUrl, {
+        ...targetOpts,
+        detectRetina: false,
+        updateWhenIdle: false
+      });
+
+      layer.on('tileload', () => {
+        loadedCount++;
+        if (loadedCount === 1 && statusEl) {
+          statusEl.textContent = useFallback ? 'แผนที่สำรอง (OSM)' : 'โหลดแผนที่แล้ว ✓';
+        }
+      });
+
+      layer.on('tileerror', () => {
+        errCount++;
+        if (!useFallback && errCount >= 2 && styleObj.fallbackUrl) {
+          applyMapBaseLayer(styleObj, true);
+        } else if (useFallback && errCount >= 4 && statusEl) {
+          statusEl.textContent = 'ไม่สามารถโหลดพื้นแผนที่ได้ (ตรวจเน็ต)';
+        }
+      });
+
+      layer.addTo(leafletMap);
+      currentBaseLayer = layer;
+    }
+
+    function cycleMapBaseLayer() {
+      mapStyleIdx = (mapStyleIdx + 1) % MAP_STYLES.length;
+      const styleObj = MAP_STYLES[mapStyleIdx];
+      const btn = document.getElementById('mapStyleBtn');
+      if (btn) btn.textContent = styleObj.label;
+      applyMapBaseLayer(styleObj, false);
+    }
+
+    function resetMapView() {
+      if (!leafletMap) return;
+      leafletMap.closePopup();
+      if (mapPinBounds && mapPinBounds.isValid()) {
+        leafletMap.fitBounds(mapPinBounds, { padding: [28, 28], maxZoom: 6.5, animate: true });
+      } else {
+        leafletMap.setView([10.0, 100.3], 5.5, { animate: true });
+      }
+    }
+
     function initLeafletRadarMap(data) {
-      if (typeof L === 'undefined') return;
+      if (typeof L === 'undefined') {
+        const statusEl = document.getElementById('mapTileStatus');
+        if (statusEl) statusEl.textContent = 'โหลดไลบรารี Leaflet ไม่สำเร็จ';
+        return;
+      }
+
+      if (mapResizeObserver) {
+        mapResizeObserver.disconnect();
+        mapResizeObserver = null;
+      }
       if (leafletMap) {
         leafletMap.remove();
         leafletMap = null;
       }
 
       leafletMap = L.map('leafletMap', {
-        center: [10.1, 100.3],
-        zoom: 6,
+        center: [10.0, 100.3],
+        zoom: 5.5,
+        zoomSnap: 0.5,
         zoomControl: true,
-        scrollWheelZoom: false
+        scrollWheelZoom: false,
+        fadeAnimation: false,
+        preferCanvas: false
       });
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
-        maxZoom: 14
-      }).addTo(leafletMap);
+      // Load primary dark basemap with automatic OSM dark-mode fallback
+      applyMapBaseLayer(MAP_STYLES[mapStyleIdx], false);
 
       // Closed Season Polygons Layer
       closedZoneLayerGroup = L.layerGroup();
-      if (data.closed_season_zones && data.closed_season_zones.length) {
+      if (data && Array.isArray(data.closed_season_zones) && data.closed_season_zones.length) {
         data.closed_season_zones.forEach(cz => {
+          if (!Array.isArray(cz.coords) || cz.coords.length < 3) return;
           const poly = L.polygon(cz.coords, {
             color: cz.color || '#f43f5e',
             weight: cz.active_now ? 2.5 : 1.5,
             dashArray: cz.active_now ? null : '5, 5',
             fillColor: cz.color || '#f43f5e',
-            fillOpacity: cz.active_now ? 0.28 : 0.10
+            fillOpacity: cz.active_now ? 0.28 : 0.12
           });
           poly.bindPopup(`
             <div style="font-size:12px;">
@@ -1120,15 +1288,28 @@
 
       // 19 Coastal Province Markers
       pinMarkers = [];
-      if (data.radar_pins && data.radar_pins.length) {
+      pinMetaList = [];
+      const validLatLngs = [];
+
+      if (data && Array.isArray(data.radar_pins) && data.radar_pins.length) {
         data.radar_pins.forEach((p, idx) => {
+          const lat = Number(p.lat);
+          const lon = Number(p.lon);
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+            pinMarkers.push(null);
+            pinMetaList.push(null);
+            return;
+          }
+          validLatLngs.push([lat, lon]);
           const color = p.alert_level === 'warning' ? '#f43f5e' : (p.alert_level === 'hot' ? '#f59e0b' : '#22d3ee');
-          const marker = L.circleMarker([p.lat, p.lon], {
-            radius: p.alert_level === 'warning' ? 9 : 7,
+          const baseRadius = p.alert_level === 'warning' ? 8.5 : 7;
+
+          const marker = L.circleMarker([lat, lon], {
+            radius: baseRadius,
             color: '#ffffff',
-            weight: 1.5,
+            weight: 1.8,
             fillColor: color,
-            fillOpacity: 0.9
+            fillOpacity: 0.92
           }).addTo(leafletMap);
 
           marker.bindPopup(`
@@ -1140,8 +1321,29 @@
           `);
           marker.on('click', () => focusRadarPin(idx, false));
           pinMarkers.push(marker);
+          pinMetaList.push({ baseRadius, color });
         });
       }
+
+      if (validLatLngs.length >= 2) {
+        mapPinBounds = L.latLngBounds(validLatLngs);
+        leafletMap.fitBounds(mapPinBounds, { padding: [28, 28], maxZoom: 6.5 });
+      }
+
+      // Ensure Leaflet computes exact pixel size after fonts/layout settle
+      const mapEl = document.getElementById('leafletMap');
+      const triggerInvalidate = () => {
+        if (leafletMap) leafletMap.invalidateSize(true);
+      };
+      requestAnimationFrame(triggerInvalidate);
+      setTimeout(triggerInvalidate, 250);
+      setTimeout(triggerInvalidate, 800);
+
+      if ('ResizeObserver' in window && mapEl) {
+        mapResizeObserver = new ResizeObserver(triggerInvalidate);
+        mapResizeObserver.observe(mapEl);
+      }
+      window.addEventListener('resize', triggerInvalidate, { passive: true });
     }
 
     function toggleClosedSeasonLayer() {
@@ -1185,8 +1387,8 @@
       }
 
       // Initialize Leaflet Radar Map & Quick List
+      initLeafletRadarMap(data);
       if (data.radar_pins && data.radar_pins.length) {
-        initLeafletRadarMap(data);
         document.getElementById('pinQuickList').innerHTML = data.radar_pins.map((p, i) => `
           <button onclick="focusRadarPin(${i}, true)" class="text-left p-2 rounded-xl glass-sub hover:border-cyan-400/45 transition">
             <p class="text-xs font-bold text-white truncate">📍 ${escHtml(p.province)}</p>
@@ -1275,6 +1477,25 @@
       if (!newsPayload || !newsPayload.radar_pins) return;
       const p = newsPayload.radar_pins[idx];
       if (!p) return;
+
+      // Reset previously highlighted marker
+      if (selectedPinIdx >= 0 && pinMarkers[selectedPinIdx] && pinMetaList[selectedPinIdx]) {
+        pinMarkers[selectedPinIdx].setStyle({
+          radius: pinMetaList[selectedPinIdx].baseRadius,
+          color: '#ffffff',
+          weight: 1.8
+        });
+      }
+      selectedPinIdx = idx;
+      if (pinMarkers[idx]) {
+        pinMarkers[idx].setStyle({
+          radius: 10.5,
+          color: '#fde047',
+          weight: 3
+        });
+        pinMarkers[idx].bringToFront();
+      }
+
       document.getElementById('pinZoneBadge').textContent = p.region;
       document.getElementById('pinWaveBadge').textContent = `คลื่น ${p.wave_height_m} ม. • ลม ${p.wind_kmh} กม./ชม.`;
       document.getElementById('pinProvinceTitle').textContent = `จ.${p.province}`;
@@ -1292,8 +1513,10 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       };
 
-      if (panMap && leafletMap && p.lat && p.lon) {
-        leafletMap.setView([p.lat, p.lon], 8, { animate: true });
+      const lat = Number(p.lat);
+      const lon = Number(p.lon);
+      if (panMap && leafletMap && Number.isFinite(lat) && Number.isFinite(lon)) {
+        leafletMap.setView([lat, lon], 8, { animate: true });
         if (pinMarkers[idx]) pinMarkers[idx].openPopup();
       }
     }
