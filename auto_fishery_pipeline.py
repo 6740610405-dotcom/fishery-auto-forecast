@@ -1,23 +1,16 @@
 #!/usr/bin/env python3
 """
-Unified Automated Fishery Price Forecasting & Ocean Pulse Radar Pipeline (v4.0 Production)
+Unified Automated Fishery Price Forecasting & Ocean Pulse Radar Pipeline (v4.1 Production)
 =========================================================================================
-1. Automated Monthly Data Ingestion:
-   - Merges new monthly data from GOOGLE_SHEETS_CSV_URL (env secret) or local monthly_manual_updates.csv
-   - Fetches live Thailand retail diesel price (with fallback)
-   - Auto-computes year, month, total_value_mthb, is_closed_season, seasonal_context, and ALL national aggregate
-2. Dual Execution Modes (--mode):
-   - `--mode full`         : Full monthly pipeline (Ingestion + Exog Models + Backtesting + Charts + Ocean Pulse + Alerts)
-   - `--mode daily-pulse`  : Fast daily update (Live Open-Meteo Marine Weather for 19 provinces + News + Radar Pins + Wave Alerts)
-   - `--mode forecast-only`: Econometric/ML models, backtesting log, and 6-panel chart only
-3. Exogenous Forecasting Engine (yield_tons, diesel_price_thb, is_closed_season):
-   - SARIMAX (Exog: log_yield + diesel_price), Holt-Winters, Random Forest (Exog + Lags), Inverse-MAPE Weighted Ensemble
-4. Live Backtesting Loop (forecast_history_log.csv):
-   - Auto-reconciles past forecasts against actual prices when target_date arrives
-   - Seeds genuine out-of-sample walk-forward backtests (6 months) for immediate verification
-5. Multi-Platform Smart Webhook Alerts (NOTIFY_WEBHOOK_URL):
-   - Supports Discord, Telegram, LINE/Slack/Make/n8n/Generic JSON webhooks
-   - Fires on Price Surge/Drop (>= +/-5%) or High Waves (>= 1.8m) or FORCE_NOTIFY=true
+Upgrades in v4.1:
+- Z-score clipping [-2.5, 2.5] on exogenous regressors in SARIMAX to prevent extreme
+  linear forecast spikes when live diesel prices deviate sharply from historical range.
+- Accurate national-news fallback ("ภาพรวมประเทศ") in detect_province() instead of
+  assigning unmatched national news to Surat Thani.
+- Accurate sea_mood summary separating mean wave height and max wave height.
+- Clean deduplication of pending future rows in forecast_history_log.csv on repeated runs.
+- Built-in direct LINE Messaging API (api.line.me) support alongside Discord, Telegram,
+  and generic Make.com / n8n / Slack webhooks.
 """
 
 import argparse
@@ -284,10 +277,16 @@ DEFAULT_CURIOSITIES = [
 
 
 def fetch_live_thai_diesel_price(fallback_price=32.94):
+    env_override = os.environ.get("OVERRIDE_DIESEL_THB", "").strip()
+    if env_override:
+        try:
+            return round(float(env_override), 2), "Env Override Diesel"
+        except Exception:
+            pass
     api_urls = ["https://api.chnwt.dev/thai-oil-api/latest"]
     for url in api_urls:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "FisheryForecastV4/1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "FisheryForecastV41/1.0"})
             with urllib.request.urlopen(req, timeout=6) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
                 stations = data.get("response", {}).get("stations", {})
@@ -323,7 +322,7 @@ def ingest_external_monthly_data(df_hist, live_diesel_price):
     if sheet_url:
         csv_url = normalize_google_sheet_url(sheet_url)
         try:
-            req = urllib.request.Request(csv_url, headers={"User-Agent": "FisheryForecastV4/1.0"})
+            req = urllib.request.Request(csv_url, headers={"User-Agent": "FisheryForecastV41/1.0"})
             with urllib.request.urlopen(req, timeout=12) as resp:
                 raw_csv = resp.read().decode("utf-8-sig")
                 df_sheet = pd.read_csv(io.StringIO(raw_csv))
@@ -336,10 +335,9 @@ def ingest_external_monthly_data(df_hist, live_diesel_price):
 
     if os.path.exists(MANUAL_UPDATES_CSV):
         try:
-            df_man = pd.read_csv(MANUAL_UPDATES_CSV)
+            df_man = pd.read_csv(MANUAL_UPDATES_CSV, comment="#")
             if "date" in df_man.columns and "price_thb_kg" in df_man.columns:
                 df_man = df_man.dropna(subset=["date", "zone_en", "species_th", "price_thb_kg"])
-                df_man = df_man[~df_man["date"].astype(str).str.startswith("#")]
                 if not df_man.empty:
                     df_man["data_source"] = df_man.get("data_source", "Monthly Manual Update CSV")
                     incoming_frames.append(df_man)
@@ -474,8 +472,9 @@ def fit_predict_sarimax(series, exog_train, exog_future, steps=6):
         mu = ex_tr_raw.mean(axis=0)
         sd = ex_tr_raw.std(axis=0)
         sd[sd < 1e-6] = 1.0
-        ex_tr = (ex_tr_raw - mu) / sd
-        ex_fu = (ex_fu_raw - mu) / sd
+        # v4.1 Fix: Clip standardized exogenous regressors to [-2.5, 2.5] SD
+        ex_tr = np.clip((ex_tr_raw - mu) / sd, -2.5, 2.5)
+        ex_fu = np.clip((ex_fu_raw - mu) / sd, -2.5, 2.5)
 
         model = SARIMAX(
             series,
@@ -491,11 +490,11 @@ def fit_predict_sarimax(series, exog_train, exog_future, steps=6):
         ci = np.asarray(fc.conf_int(alpha=0.05), dtype=float)
         if (
             np.any(np.isnan(mean))
-            or np.max(np.abs(mean)) > np.max(series) * 1.8
+            or np.max(mean) > np.max(series) * 1.35
             or np.min(mean) <= 0
-            or abs(mean[0] - series[-1]) / max(series[-1], 1.0) > 0.25
+            or abs(mean[0] - series[-1]) / max(series[-1], 1.0) > 0.20
         ):
-            raise ValueError("SARIMAX unstable")
+            raise ValueError("SARIMAX unstable or out-of-bounds")
         return mean, np.maximum(ci[:, 0], 1.0), ci[:, 1]
     except Exception:
         try:
@@ -621,7 +620,8 @@ def run_econometric_forecasting(live_diesel_price):
 
         r_lag1, _ = stats.pearsonr(yields[:-1], prices[1:])
         r_lag2, _ = stats.pearsonr(yields[:-2], prices[2:])
-        best_lag = max({"Lag 0": abs(r_val), "Lag 1": abs(r_lag1), "Lag 2": abs(r_lag2)}, key=lambda k: {"Lag 0": abs(r_val), "Lag 1": abs(r_lag1), "Lag 2": abs(r_lag2)}[k])
+        lag_scores = {"Lag 0": abs(r_val), "Lag 1": abs(r_lag1), "Lag 2": abs(r_lag2)}
+        best_lag = max(lag_scores, key=lag_scores.get)
 
         try:
             adf_res = adfuller(prices, autolag="AIC")
@@ -795,7 +795,6 @@ def reconcile_history_log(df_hist, new_log_rows, backtest_seed_rows):
     frames.append(pd.DataFrame(backtest_seed_rows))
     frames.append(pd.DataFrame(new_log_rows))
     combined = pd.concat(frames, ignore_index=True)
-    combined = combined.drop_duplicates(subset=["run_date", "target_date", "zone_en", "species_th"], keep="last").reset_index(drop=True)
 
     actual_lookup = {
         (str(r["date"]), str(r["zone_en"]), str(r["species_th"])): float(r["price_thb_kg"])
@@ -812,9 +811,16 @@ def reconcile_history_log(df_hist, new_log_rows, backtest_seed_rows):
             combined.at[idx, "abs_error_thb"] = err
             combined.at[idx, "ape_pct"] = ape
 
-    combined = combined.sort_values(["target_date", "zone_en", "species_th", "run_date"]).reset_index(drop=True)
-    combined.to_csv(HISTORY_LOG_CSV, index=False, encoding="utf-8-sig")
-    return combined
+    reconciled = combined[combined["actual_price_thb"].notna()].drop_duplicates(
+        subset=["run_date", "target_date", "zone_en", "species_th"], keep="last"
+    )
+    pending = combined[combined["actual_price_thb"].isna()].sort_values("run_date").drop_duplicates(
+        subset=["target_date", "zone_en", "species_th"], keep="last"
+    )
+    final_df = pd.concat([reconciled, pending], ignore_index=True)
+    final_df = final_df.sort_values(["target_date", "zone_en", "species_th", "run_date"]).reset_index(drop=True)
+    final_df.to_csv(HISTORY_LOG_CSV, index=False, encoding="utf-8-sig")
+    return final_df
 
 
 def render_forecast_chart(df_hist, df_report, df_ts):
@@ -828,7 +834,7 @@ def render_forecast_chart(df_hist, df_report, df_ts):
     ]
     fig, axes = plt.subplots(3, 2, figsize=(16, 14), dpi=150)
     fig.suptitle(
-        "Automated Capture Fishery Price Forecast v4.0 (Exogenous SARIMAX / HW / RF / Ensemble • 95% CI)",
+        "Automated Capture Fishery Price Forecast v4.1 (Clipped-Exog SARIMAX / HW / RF / Ensemble • 95% CI)",
         fontsize=14,
         fontweight="bold",
         y=0.98,
@@ -885,7 +891,7 @@ def fetch_marine_weather():
         wave_h, wind_k = 0.8, 14.0
         try:
             url = f"https://marine-api.open-meteo.com/v1/marine?latitude={h['lat']}&longitude={h['lon']}&current=wave_height,wave_period"
-            req = urllib.request.Request(url, headers={"User-Agent": "OceanPulseThai/4.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "OceanPulseThai/4.1"})
             with urllib.request.urlopen(req, timeout=5) as resp:
                 cur = json.loads(resp.read().decode("utf-8")).get("current", {})
                 if cur.get("wave_height") is not None:
@@ -894,7 +900,7 @@ def fetch_marine_weather():
             pass
         try:
             w_url = f"https://api.open-meteo.com/v1/forecast?latitude={h['lat']}&longitude={h['lon']}&current=wind_speed_10m"
-            req = urllib.request.Request(w_url, headers={"User-Agent": "OceanPulseThai/4.0"})
+            req = urllib.request.Request(w_url, headers={"User-Agent": "OceanPulseThai/4.1"})
             with urllib.request.urlopen(req, timeout=5) as resp:
                 cur = json.loads(resp.read().decode("utf-8")).get("current", {})
                 if cur.get("wind_speed_10m") is not None:
@@ -911,7 +917,7 @@ def fetch_rss_news():
     for q in queries:
         url = f"https://news.google.com/rss/search?q={urllib.parse.quote(q)}&hl=th&gl=TH&ceid=TH:th"
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 OceanPulseThai/4.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 OceanPulseThai/4.1"})
             with urllib.request.urlopen(req, timeout=8) as resp:
                 root = ET.fromstring(resp.read())
                 for item in root.findall(".//item")[:8]:
@@ -936,18 +942,33 @@ def detect_province(text):
     for prov in PROVINCE_COORDS:
         if prov in text:
             return prov
-    if any(k in text for k in ["อ่าวบ้านดอน", "สมุย", "พะงัน"]): return "สุราษฎร์ธานี"
-    if any(k in text for k in ["แม่กลอง", "ดอนหอยหลอด"]): return "สมุทรสงคราม"
-    if any(k in text for k in ["มหาชัย", "ท่าฉลอม"]): return "สมุทรสาคร"
-    if any(k in text for k in ["อันดามัน", "ป่าตอง", "พังงา"]): return "ภูเก็ต"
-    if any(k in text for k in ["ทะเลสาบสงขลา"]): return "สงขลา"
-    return "สุราษฎร์ธานี"
+    alias_map = [
+        ("สุราษฎร์ธานี", ["อ่าวบ้านดอน", "สมุย", "พะงัน", "ดอนสัก", "สุราษฎร์"]),
+        ("สมุทรสงคราม", ["แม่กลอง", "ดอนหอยหลอด"]),
+        ("สมุทรสาคร", ["มหาชัย", "ท่าฉลอม"]),
+        ("ชลบุรี", ["อ่างศิลา", "แสมสาร", "พัทยา", "ศรีราชา"]),
+        ("ระยอง", ["บ้านเพ", "ปากน้ำประแส"]),
+        ("ประจวบคีรีขันธ์", ["ประจวบ", "ปราณบุรี", "คลองวาฬ", "หัวหิน"]),
+        ("นครศรีธรรมราช", ["ปากพนัง", "ขนอม", "นครศรี"]),
+        ("สงขลา", ["ทะเลสาบสงขลา", "หาดใหญ่"]),
+        ("ภูเก็ต", ["ป่าตอง", "ราไวย์"]),
+        ("กระบี่", ["ลันตา", "อ่าวนาง"]),
+        ("ตรัง", ["กันตัง"]),
+        ("สตูล", ["ปากบารา", "หลีเป๊ะ"]),
+    ]
+    for prov, kws in alias_map:
+        if any(k in text for k in kws):
+            return prov
+    return "ภาพรวมประเทศ"
 
 
 def classify_category(text):
-    if any(k in text for k in ["พายุ", "คลื่น", "มรสุม", "น้ำท่วม", "เตือนภัย", "ปิดอ่าว"]): return "เตือนภัย & สภาพอากาศ"
-    if any(k in text for k in ["ราคา", "ส่งออก", "ตลาด", "กุ้ง", "รับซื้อ", "ต้นทุน"]): return "ตลาด & ราคาสัตว์น้ำ"
-    if any(k in text for k in ["กรมประมง", "กฎหมาย", "อนุรักษ์", "ปล่อยพันธุ์", "ธนาคารปู"]): return "นโยบาย & อนุรักษ์"
+    if any(k in text for k in ["พายุ", "คลื่น", "มรสุม", "น้ำท่วม", "เตือนภัย", "ปิดอ่าว", "สารตกค้าง", "แคดเมียม"]):
+        return "เตือนภัย & สภาพอากาศ"
+    if any(k in text for k in ["ราคา", "ส่งออก", "ตลาด", "กุ้ง", "รับซื้อ", "ต้นทุน"]):
+        return "ตลาด & ราคาสัตว์น้ำ"
+    if any(k in text for k in ["กรมประมง", "กฎหมาย", "อนุรักษ์", "ปล่อยพันธุ์", "ธนาคารปู", "ตรวจสอบ"]):
+        return "นโยบาย & อนุรักษ์"
     return "ความเคลื่อนไหวชาวเล"
 
 
@@ -956,7 +977,7 @@ def build_cafe_dialogue(top_news_title, sea_mood_label, top_forecast_note):
         {"speaker": "ไต๋เข้ม", "role": "กัปตันเรืออวนลาก 30 ปี", "avatar": "🧔🏽‍♂️", "side": "left",
          "text": f"เช้านี้จิบกาแฟดูเรดาร์แล้ว สภาพทะเล '{sea_mood_label}' ส่วนข่าว '{top_news_title}' นี่วงการเรือคุยกันให้แซ่ดเลย!"},
         {"speaker": "ดร.น้ำ", "role": "นักวิจัย & โมเดล SARIMAX/Ensemble", "avatar": "👩🏻‍🔬", "side": "right",
-         "text": f"โมเดลเวอร์ชัน 4.0 ที่รวมตัวแปรน้ำมันดีเซลและฤดูปิดอ่าวชี้ว่า {top_forecast_note} ลองใช้เครื่องคำนวณต้นทุนจัดซื้อด้านบนเทียบกำไร-ความเสี่ยงได้เลยค่ะ"},
+         "text": f"โมเดลเวอร์ชัน 4.1 ที่คุมกรอบความผันผวนราคาน้ำมันดีเซลและฤดูปิดอ่าวชี้ว่า {top_forecast_note} ลองใช้เครื่องคำนวณต้นทุนจัดซื้อด้านบนเทียบกำไร-ความเสี่ยงได้เลยค่ะ"},
         {"speaker": "เจ๊หมวย", "role": "เถ้าแก่เนี้ยแพปลารายใหญ่", "avatar": "👩🏻‍💼", "side": "left",
          "text": "ทางแพปลากำลังเช็กราคาหน้าท่าเทียบกับกราฟพยากรณ์ 6 เดือนและผล Backtesting อยู่พอดี ใครมีสัตว์น้ำไซส์สวยๆ เตรียมรับออเดอร์ได้เลย!"}
     ]
@@ -977,7 +998,7 @@ def build_daily_quiz(species):
             "xp_reward": 20
         },
         {
-            "question": "ในระบบพยากรณ์เวอร์ชัน 4.0 ตัวแปรภายนอก (Exogenous Variables) ใดถูกนำมาใช้ร่วมทายราคาสัตว์น้ำในโมเดล SARIMAX และ Random Forest?",
+            "question": "ในระบบพยากรณ์เวอร์ชัน 4.1 ตัวแปรภายนอก (Exogenous Variables) ใดถูกนำมาใช้ร่วมทายราคาสัตว์น้ำในโมเดล SARIMAX และ Random Forest?",
             "options": [
                 "ปริมาณสัตว์น้ำขึ้นท่า, ราคาน้ำมันดีเซล และช่วงฤดูปิดอ่าว",
                 "ราคาทองคำแท่งในตลาดโลกเพียงอย่างเดียว",
@@ -985,7 +1006,7 @@ def build_daily_quiz(species):
                 "จำนวนเรือสำราญในทะเลเมดิเตอร์เรเนียน"
             ],
             "correct_index": 0,
-            "explanation": "ระบบใช้ปริมาณจับ (yield_tons), ต้นทุนน้ำมันดีเซล (diesel_price_thb) และช่วงฤดูปิดอ่าว (is_closed_season) เป็นตัวแปรภายนอกเพื่อยกระดับความแม่นยำ",
+            "explanation": "ระบบใช้ปริมาณจับ (yield_tons), ต้นทุนน้ำมันดีเซล (diesel_price_thb) และช่วงฤดูปิดอ่าว (is_closed_season) เป็นตัวแปรภายนอกพร้อมคุมกรอบ Z-score เพื่อความเสถียร",
             "xp_reward": 20
         }
     ]
@@ -994,17 +1015,40 @@ def build_daily_quiz(species):
 
 def run_ocean_pulse(df_report, live_diesel_price, diesel_source, run_mode):
     marine_weather = fetch_marine_weather()
-    max_wave = max([m["wave_height_m"] for m in marine_weather] or [0.8])
+    waves = [m["wave_height_m"] for m in marine_weather] or [0.8]
+    max_wave = round(float(max(waves)), 2)
+    avg_wave = round(float(np.mean(waves)), 2)
 
     if max_wave >= 1.8:
-        sea_mood = {"code": "monsoon_watch", "label": "คลื่นลมมีกำลังแรง • เฝ้าระวังเดินเรือ", "emoji": "🌊",
-                    "summary": f"คลื่นสูงสุดตรวจพบบริเวณชายฝั่งประมาณ {max_wave} เมตร เรือเล็กควรเพิ่มความระมัดระวังและเช็กเรดาร์ก่อนออกจากฝั่ง", "accent": "#f59e0b"}
+        sea_mood = {
+            "code": "monsoon_watch",
+            "label": "คลื่นลมมีกำลังแรง • เฝ้าระวังเดินเรือ",
+            "emoji": "🌊",
+            "summary": f"คลื่นเฉลี่ย {avg_wave} เมตร สูงสุด {max_wave} เมตร เรือเล็กควรเพิ่มความระมัดระวังและเช็กเรดาร์ก่อนออกจากฝั่ง",
+            "accent": "#f59e0b",
+            "avg_wave_m": avg_wave,
+            "max_wave_m": max_wave,
+        }
     elif max_wave <= 0.9:
-        sea_mood = {"code": "calm_vibrant", "label": "ทะเลเรียบคลื่นสงบ • ออกเรือคึกคัก", "emoji": "⛵",
-                    "summary": f"คลื่นเฉลี่ยเพียง {max_wave} เมตร ทัศนวิสัยดีเยี่ยม เหมาะทั้งการออกเรือประมงชายฝั่งและการขนส่งสัตว์น้ำ", "accent": "#06b6d4"}
+        sea_mood = {
+            "code": "calm_vibrant",
+            "label": "ทะเลเรียบคลื่นสงบ • ออกเรือคึกคัก",
+            "emoji": "⛵",
+            "summary": f"คลื่นเฉลี่ย {avg_wave} เมตร (สูงสุด {max_wave} เมตร) ทัศนวิสัยดีเยี่ยม เหมาะทั้งการออกเรือประมงชายฝั่งและการขนส่งสัตว์น้ำ",
+            "accent": "#06b6d4",
+            "avg_wave_m": avg_wave,
+            "max_wave_m": max_wave,
+        }
     else:
-        sea_mood = {"code": "golden_harvest", "label": "ลมปานกลาง • น้ำเดินดีสัตว์น้ำชุก", "emoji": "🐟",
-                    "summary": f"คลื่นปานกลาง {max_wave} เมตร กระแสน้ำหมุนเวียนดี ส่งผลบวกต่อสัตว์น้ำหน้าดินและสัตว์น้ำชายฝั่ง", "accent": "#10b981"}
+        sea_mood = {
+            "code": "golden_harvest",
+            "label": "ลมปานกลาง • น้ำเดินดีสัตว์น้ำชุก",
+            "emoji": "🐟",
+            "summary": f"คลื่นเฉลี่ย {avg_wave} เมตร (สูงสุด {max_wave} เมตร) กระแสน้ำหมุนเวียนดี ส่งผลบวกต่อสัตว์น้ำหน้าดินและสัตว์น้ำชายฝั่ง",
+            "accent": "#10b981",
+            "avg_wave_m": avg_wave,
+            "max_wave_m": max_wave,
+        }
 
     rss_items = fetch_rss_news()
     if not rss_items:
@@ -1023,12 +1067,17 @@ def run_ocean_pulse(df_report, live_diesel_price, diesel_source, run_mode):
         all_text_blob += " " + title
         prov = detect_province(title)
         cat = classify_category(title)
-        coords = PROVINCE_COORDS.get(prov, PROVINCE_COORDS["สุราษฎร์ธานี"])
+        if prov in PROVINCE_COORDS:
+            region_label = PROVINCE_COORDS[prov]["region"]
+            zone_code = PROVINCE_COORDS[prov]["zone_en"]
+        else:
+            region_label = "ภาพรวมทั้งประเทศ"
+            zone_code = "ALL"
         urgency = "high" if cat == "เตือนภัย & สภาพอากาศ" else ("medium" if idx < 3 else "normal")
         enriched_news.append({
             "id": f"news-{idx+1}", "title": title, "source": item["source"], "url": item["url"],
-            "published": item["published"], "province": prov, "region": coords["region"],
-            "zone_en": coords["zone_en"], "category": cat, "urgency": urgency
+            "published": item["published"], "province": prov, "region": region_label,
+            "zone_en": zone_code, "category": cat, "urgency": urgency
         })
 
     chosen_species = next((sp for sp in SPECIES_LORE_DB if any(kw in all_text_blob for kw in sp["keywords"])), None)
@@ -1067,7 +1116,7 @@ def run_ocean_pulse(df_report, live_diesel_price, diesel_source, run_mode):
     cafe_dialogue = build_cafe_dialogue(top_headline, sea_mood["label"], top_forecast_note)
     daily_quiz = build_daily_quiz(chosen_species)
     audio_script = (
-        f"สวัสดีครับ ขอต้อนรับเข้าสู่ ระบบพยากรณ์ราคาสัตว์น้ำและชีพจรทะเลไทย เวอร์ชัน 4 ประจำวันที่ {TODAY_STR} "
+        f"สวัสดีครับ ขอต้อนรับเข้าสู่ ระบบพยากรณ์ราคาสัตว์น้ำและชีพจรทะเลไทย เวอร์ชัน 4.1 ประจำวันที่ {TODAY_STR} "
         f"สถานะทะเลวันนี้ {sea_mood['label']} {sea_mood['summary']} "
         f"ราคาน้ำมันดีเซลอ้างอิง {live_diesel_price} บาทต่อลิตร "
         f"สรุปผลพยากรณ์เด่น {top_forecast_note} ข่าวเด่นวันนี้ {top_headline} "
@@ -1077,11 +1126,11 @@ def run_ocean_pulse(df_report, live_diesel_price, diesel_source, run_mode):
 
     payload = {
         "meta": {
-            "app_name": "FISHERY FORECAST & OCEAN PULSE THAI v4.0",
+            "app_name": "FISHERY FORECAST & OCEAN PULSE THAI v4.1",
             "date": TODAY_STR,
             "updated_at": UPDATED_AT_STR,
             "run_mode": run_mode,
-            "pipeline_version": "4.0-production",
+            "pipeline_version": "4.1-production",
             "live_diesel_thb": live_diesel_price,
             "diesel_source": diesel_source,
         },
@@ -1124,7 +1173,7 @@ def evaluate_and_send_alerts(df_report, news_payload, run_mode):
         print("[ALERT] No critical thresholds breached.")
         return False
 
-    header = f"🐟 แจ้งเตือนเรดาร์ประมงไทย ({TODAY_STR} | โหมด: {run_mode})"
+    header = f"🐟 แจ้งเตือนเรดาร์ประมงไทย v4.1 ({TODAY_STR} | โหมด: {run_mode})"
     body_lines = alerts if alerts else ["✅ ระบบรันสำเร็จตามปกติ ยังไม่พบสัญญาณเตือนภัยคลื่นสูงหรือราคาผันผวนเกิน ±5%"]
     full_msg = header + "\n" + "\n".join(body_lines)
 
@@ -1138,16 +1187,31 @@ def evaluate_and_send_alerts(df_report, news_payload, run_mode):
                 "username": "Ocean Pulse Fishery Bot",
                 "embeds": [{"title": header, "description": "\n".join(body_lines), "color": 15105570 if alerts else 3066993, "footer": {"text": f"Updated: {UPDATED_AT_STR}"}}]
             }).encode("utf-8")
-            req = urllib.request.Request(webhook_url, data=body, headers={"Content-Type": "application/json", "User-Agent": "FisheryBot/4.0"})
+            req = urllib.request.Request(webhook_url, data=body, headers={"Content-Type": "application/json", "User-Agent": "FisheryBot/4.1"})
         elif "api.telegram.org/bot" in webhook_url:
             chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
             params = {"text": full_msg}
             if chat_id and "chat_id=" not in webhook_url:
                 params["chat_id"] = chat_id
             req = urllib.request.Request(webhook_url, data=json.dumps(params).encode("utf-8"), headers={"Content-Type": "application/json"})
+        elif "api.line.me" in webhook_url:
+            line_token = os.environ.get("LINE_CHANNEL_TOKEN", "").strip()
+            line_to = os.environ.get("LINE_USER_ID", "").strip()
+            if not line_token or not line_to:
+                print("[WARN] LINE Messaging API requires LINE_CHANNEL_TOKEN and LINE_USER_ID secrets.")
+                return False
+            body = json.dumps({
+                "to": line_to,
+                "messages": [{"type": "text", "text": full_msg[:4900]}]
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                webhook_url,
+                data=body,
+                headers={"Content-Type": "application/json", "Authorization": f"Bearer {line_token}"}
+            )
         else:
             body = json.dumps({"text": full_msg, "content": full_msg, "message": full_msg, "date": TODAY_STR, "mode": run_mode, "alerts": body_lines}).encode("utf-8")
-            req = urllib.request.Request(webhook_url, data=body, headers={"Content-Type": "application/json", "User-Agent": "FisheryBot/4.0"})
+            req = urllib.request.Request(webhook_url, data=body, headers={"Content-Type": "application/json", "User-Agent": "FisheryBot/4.1"})
 
         with urllib.request.urlopen(req, timeout=10) as resp:
             print(f"[ALERT] Webhook delivered (HTTP {resp.status}).")
@@ -1158,7 +1222,7 @@ def evaluate_and_send_alerts(df_report, news_payload, run_mode):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Fishery Forecast & Ocean Pulse Unified Pipeline v4.0")
+    parser = argparse.ArgumentParser(description="Fishery Forecast & Ocean Pulse Unified Pipeline v4.1")
     parser.add_argument("--mode", choices=["full", "daily-pulse", "forecast-only"], default="full")
     args = parser.parse_args()
 
@@ -1184,7 +1248,7 @@ def main():
         news_payload = run_ocean_pulse(df_report, live_diesel, diesel_source, args.mode)
 
     evaluate_and_send_alerts(df_report, news_payload, args.mode)
-    print(f"[OK] Pipeline v4.0 ({args.mode}) completed successfully.")
+    print(f"[OK] Pipeline v4.1 ({args.mode}) completed successfully.")
 
 
 if __name__ == "__main__":
