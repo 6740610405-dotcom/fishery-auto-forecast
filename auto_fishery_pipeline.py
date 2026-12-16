@@ -365,8 +365,12 @@ def normalize_google_sheet_url(url):
     url = url.strip()
     if not url:
         return ""
-    if "export?format=csv" in url or url.endswith(".csv"):
+    if "export?format=csv" in url or "output=csv" in url or url.endswith(".csv"):
         return url
+    if "/spreadsheets/d/e/" in url:
+        fixed = url.replace("/pubhtml", "/pub")
+        sep = "&" if "?" in fixed else "?"
+        return f"{fixed}{sep}output=csv"
     match = re.search(r"/spreadsheets/d/([a-zA-Z0-9-_]+)", url)
     if match:
         sheet_id = match.group(1)
