@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ระบบพยากรณ์ราคาสัตว์น้ำเศรษฐกิจ & เรดาร์ประมงไทย v4.1 (Unified Dashboard)</title>
+  <title>ระบบพยากรณ์ราคาสัตว์น้ำเศรษฐกิจ & เรดาร์ประมงไทย v4.2 (Unified Dashboard)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -130,7 +130,7 @@
             <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
               ระบบพยากรณ์ราคาสัตว์น้ำเศรษฐกิจ & เรดาร์ประมงทะเล
             </h1>
-            <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold">v4.1</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold">v4.2</span>
           </div>
           <p class="text-xs text-cyan-300/80" id="headerMeta">
             Automated Fishery Price Forecasting (SARIMAX • Holt-Winters • Random Forest • Weighted Ensemble)
@@ -169,13 +169,16 @@
 
   <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
+    <!-- DATA FRESHNESS & TELEMETRY STATUS BANNER (v4.2) -->
+    <section id="dataHealthBanner" class="hidden rounded-2xl px-4 py-3 border text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2"></section>
+
     <!-- SEA MOOD, LIVE MARINE TELEMETRY & DIESEL BANNER -->
     <section class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
       <div class="flex items-start gap-3.5">
         <div id="moodEmoji" class="text-4xl bg-cyan-500/15 p-3 rounded-2xl border border-cyan-400/25">⛵</div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">
+            <span id="weatherStatusBadge" class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">
               LIVE MARINE TELEMETRY
             </span>
             <span id="dieselLivePill" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200 hidden">
@@ -276,7 +279,7 @@
       </div>
     </section>
 
-    <!-- SECTION 2.5 (NEW v4.1): BACKTESTING ACCURACY + PROCUREMENT COST SIMULATOR -->
+    <!-- SECTION 2.5 (v4.2): BACKTESTING ACCURACY + PROCUREMENT COST SIMULATOR -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <!-- Backtesting Chart -->
       <div class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5">
@@ -303,7 +306,7 @@
         <div>
           <div class="flex items-center justify-between gap-2 mb-2">
             <h3 class="text-base font-bold text-white">🧮 เครื่องคำนวณต้นทุนจัดซื้อ (Procurement Simulator)</h3>
-            <span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-semibold">v4.1</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-semibold">v4.2</span>
           </div>
           <p class="text-xs text-slate-400 mb-3">ประเมินงบประมาณและเทียบความคุ้มค่าระหว่าง <strong class="text-white">ซื้อวันนี้</strong> กับ <strong class="text-amber-300">รอซื้อเดือนหน้า</strong></p>
 
@@ -567,7 +570,10 @@
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <div class="lg:col-span-7 glass-card rounded-2xl p-4 sm:p-5">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="text-base font-bold text-white">📰 เรดาร์ข่าวประมงและตลาดสัตว์น้ำล่าสุด</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="text-base font-bold text-white">📰 เรดาร์ข่าวประมงและตลาดสัตว์น้ำล่าสุด</h3>
+            <span id="newsStatusBadge" class="hidden text-[11px] px-2 py-0.5 rounded-full font-semibold"></span>
+          </div>
           <div id="newsFilterBar" class="flex flex-wrap gap-1 text-[11px]">
             <button onclick="filterNews('ALL')" class="px-2.5 py-1 rounded-lg bg-cyan-500/25 text-cyan-200 font-semibold">ทั้งหมด</button>
             <button onclick="filterNews('เตือนภัย & สภาพอากาศ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300">เตือนภัย</button>
@@ -581,7 +587,7 @@
       <div class="lg:col-span-5 glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
         <div>
           <h3 class="text-base font-bold text-white mb-1">📥 ศูนย์ดาวน์โหลดชุดข้อมูล & รายงานพยากรณ์</h3>
-          <p class="text-xs text-slate-400 mb-4">ดาวน์โหลดไฟล์ CSV และกราฟความละเอียดสูงที่อัปเดตอัตโนมัติจาก GitHub Actions v4.1</p>
+          <p class="text-xs text-slate-400 mb-4">ดาวน์โหลดไฟล์ CSV และกราฟความละเอียดสูงที่อัปเดตอัตโนมัติจาก GitHub Actions v4.2</p>
           <div class="space-y-2 text-xs">
             <a href="latest_forecast_report.csv" download class="flex items-center justify-between p-3 rounded-xl glass-sub hover:border-cyan-400/50 transition">
               <span>📄 latest_forecast_report.csv (สรุปค่าพยากรณ์ & 4 โมเดล 30 แถว)</span>
@@ -631,7 +637,7 @@
     <div class="glass-card rounded-2xl max-w-md w-full p-5 space-y-4">
       <div id="posterCaptureArea" class="rounded-2xl p-5 bg-gradient-to-br from-sky-900 via-slate-900 to-indigo-950 border-2 border-amber-400/60 text-white space-y-3">
         <div class="flex items-center justify-between text-xs text-cyan-300">
-          <span>🐟 FISHERY FORECAST & OCEAN PULSE v4.1</span>
+          <span>🐟 FISHERY FORECAST & OCEAN PULSE v4.2</span>
           <span id="posterDate">-</span>
         </div>
         <h4 id="posterTitle" class="text-xl font-extrabold text-amber-300">-</h4>
@@ -1570,11 +1576,61 @@
 
     function renderOceanPulse(data) {
       if (data.meta) {
-        document.getElementById('headerMeta').textContent = `อัปเดตล่าสุด: ${data.meta.updated_at} • โหมด: ${data.meta.run_mode || 'full'} • SARIMAX / HW / RF / Ensemble`;
+        const latestPriceInfo = data.meta.latest_price_date ? ` • ราคาล่าสุดถึง: ${data.meta.latest_price_date}` : '';
+        document.getElementById('headerMeta').textContent = `อัปเดตล่าสุด: ${data.meta.updated_at}${latestPriceInfo} • โหมด: ${data.meta.run_mode || 'full'} • SARIMAX / HW / RF / Ensemble`;
         if (data.meta.live_diesel_thb) {
           const pill = document.getElementById('dieselLivePill');
+          const dieselLive = data.meta.diesel_is_live !== false;
           pill.textContent = `⛽ ดีเซลอ้างอิง ${Number(data.meta.live_diesel_thb).toFixed(2)} บ./ลิตร (${data.meta.diesel_source || 'Oil API'})`;
+          pill.className = dieselLive
+            ? 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200'
+            : 'text-xs font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200';
           pill.classList.remove('hidden');
+        }
+
+        const weatherLive = data.meta.weather_is_live !== false;
+        const newsLive = data.meta.news_is_live !== false;
+        const dieselLive = data.meta.diesel_is_live !== false;
+        const isStale = Boolean(data.meta.is_data_stale);
+
+        const wBadge = document.getElementById('weatherStatusBadge');
+        if (wBadge) {
+          const stInfo = data.meta.weather_live_stations ? ` (${data.meta.weather_live_stations})` : '';
+          wBadge.textContent = weatherLive ? `LIVE MARINE TELEMETRY${stInfo}` : `FALLBACK WEATHER${stInfo}`;
+          wBadge.className = weatherLive
+            ? 'text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300'
+            : 'text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200';
+        }
+
+        const nBadge = document.getElementById('newsStatusBadge');
+        if (nBadge) {
+          nBadge.textContent = newsLive ? '🟢 ข่าวสด RSS' : '🟠 ข่าวสำรอง (RSS ไม่ตอบสนอง)';
+          nBadge.className = newsLive
+            ? 'text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/35 text-emerald-200 font-semibold'
+            : 'text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/35 text-amber-200 font-semibold';
+          nBadge.classList.remove('hidden');
+        }
+
+        const banner = document.getElementById('dataHealthBanner');
+        if (banner) {
+          const warnings = [];
+          if (isStale) {
+            const lagText = data.meta.data_lag_months !== undefined ? `ล้าหลัง ${data.meta.data_lag_months} เดือน` : 'ข้อมูลล้าหลัง';
+            warnings.push(`⚠️ ข้อมูลราคาสัตว์น้ำอ้างอิงล่าสุดถึง ${data.meta.latest_price_date || '-'} (${lagText}) กรุณาอัปเดตข้อมูลรายเดือน`);
+          }
+          if (!dieselLive) warnings.push('⛽ ราคาน้ำมันดีเซลใช้ค่าอ้างอิงเดิม (Fallback)');
+          if (!weatherLive) warnings.push('🌊 คลื่นลม Open-Meteo แสดงค่าสำรอง (Fallback)');
+          if (!newsLive) warnings.push('📰 ข่าวประมงแสดงชุดข้อมูลสำรอง (Fallback)');
+
+          if (warnings.length > 0) {
+            banner.className = 'rounded-2xl px-4 py-3 border bg-amber-500/15 border-amber-400/40 text-amber-100 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2';
+            banner.innerHTML = `<div class="font-medium leading-relaxed">${warnings.map(w => escHtml(w)).join(' &nbsp;•&nbsp; ')}</div><span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/25 text-amber-200 font-semibold">v4.2 Data Health Check</span>`;
+            banner.classList.remove('hidden');
+          } else {
+            banner.className = 'rounded-2xl px-4 py-2.5 border bg-emerald-500/10 border-emerald-400/30 text-emerald-200 text-xs flex flex-wrap items-center justify-between gap-2';
+            banner.innerHTML = `<div>✅ ข้อมูลราคาสัตว์น้ำล่าสุดถึง ${escHtml(data.meta.latest_price_date || '-')} • คลื่นลม ข่าว และราคาน้ำมันดีเซลเชื่อมต่อข้อมูลสด (Live) ครบถ้วน</div><span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold">v4.2 All Systems Live</span>`;
+            banner.classList.remove('hidden');
+          }
         }
       }
 
@@ -1585,12 +1641,16 @@
       }
 
       if (data.marine_weather) {
-        document.getElementById('weatherPills').innerHTML = data.marine_weather.map(w => `
-          <div class="glass-sub px-3 py-1.5 rounded-xl text-xs">
+        document.getElementById('weatherPills').innerHTML = data.marine_weather.map(w => {
+          const isLive = w.is_live !== false;
+          const tag = isLive ? '' : ' <span class="text-rose-300 font-semibold">(สำรอง)</span>';
+          return `
+          <div class="glass-sub px-3 py-1.5 rounded-xl text-xs ${isLive ? '' : 'border-rose-400/35'}">
             <span class="font-bold text-cyan-300">${escHtml(w.province)}</span>
-            <span class="text-slate-300 ml-1">คลื่น ${w.wave_height_m} ม. • ลม ${w.wind_kmh} กม./ชม.</span>
+            <span class="text-slate-300 ml-1">คลื่น ${w.wave_height_m} ม. • ลม ${w.wind_kmh} กม./ชม.${tag}</span>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
 
       // Initialize Leaflet Radar Map & Quick List
