@@ -1,8 +1,8 @@
-name: Unified Fishery Forecast & Ocean Pulse v4.1
+name: Unified Fishery Forecast & Ocean Pulse v4.2
 
 on:
   schedule:
-    # 1) รันทุกวัน 07:00 น. (เวลาไทย = 00:00 UTC) อัปเดตคลื่นลม Open-Meteo + ข่าว + แจ้งเตือนคลื่นสูง
+    # 1) รันทุกวัน 07:00 น. (เวลาไทย = 00:00 UTC) อัปเดตคลื่นลม Open-Meteo + ข่าว + ตรวจความสดข้อมูลราคา (>45 วันแจ้งเตือนทันที)
     - cron: '0 0 * * *'
     # 2) รันทุกวันที่ 1 ของเดือน 08:00 น. (เวลาไทย = 01:00 UTC) ดึงราคาใหม่ + เทรนโมเดล 4 ชุด + Backtesting + วาดกราฟ
     - cron: '0 1 1 * *'
@@ -58,13 +58,17 @@ jobs:
             echo "MODE=daily-pulse" >> $GITHUB_OUTPUT
           fi
 
-      - name: Run Unified Fishery Pipeline v4.1
+      - name: Run Unified Fishery Pipeline v4.2
         env:
           GOOGLE_SHEETS_CSV_URL: ${{ secrets.GOOGLE_SHEETS_CSV_URL }}
           NOTIFY_WEBHOOK_URL: ${{ secrets.NOTIFY_WEBHOOK_URL }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           LINE_CHANNEL_TOKEN: ${{ secrets.LINE_CHANNEL_TOKEN }}
           LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+          OVERRIDE_DIESEL_THB: ${{ secrets.OVERRIDE_DIESEL_THB }}
+          DIESEL_FORECAST_DRIFT: ${{ secrets.DIESEL_FORECAST_DRIFT }}
+          BACKUP_DIESEL_API_URL: ${{ secrets.BACKUP_DIESEL_API_URL }}
+          PARTIAL_ALL_STRATEGY: ${{ secrets.PARTIAL_ALL_STRATEGY }}
           FORCE_NOTIFY: ${{ github.event.inputs.force_notify || 'false' }}
         run: |
           echo "Running mode: ${{ steps.set_mode.outputs.MODE }}"
@@ -74,11 +78,12 @@ jobs:
         run: |
           git config --global user.name "Fishery-Auto-Bot"
           git config --global user.email "actions@github.com"
-          git add fishery_yield_price_data.csv latest_forecast_report.csv latest_forecast_timeseries.csv forecast_history_log.csv latest_forecast_chart.png latest_fishery_news.json || true
+          git add fishery_yield_price_data.csv latest_forecast_report.csv latest_forecast_timeseries.csv forecast_history_log.csv latest_forecast_chart.png latest_fishery_news.json
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
-            git commit -m "Auto-update v4.1 (${{ steps.set_mode.outputs.MODE }}): $(date +'%Y-%m-%d %H:%M UTC')"
-            git pull --rebase origin main || true
-            git push
+            git commit -m "Auto-update v4.2 (${{ steps.set_mode.outputs.MODE }}): $(date +'%Y-%m-%d %H:%M UTC')"
+            git fetch origin main
+            git rebase -X theirs origin/main
+            git push origin HEAD:main
           fi
