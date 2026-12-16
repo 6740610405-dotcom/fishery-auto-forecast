@@ -2,7 +2,7 @@
   "meta": {
     "app_name": "FISHERY FORECAST & OCEAN PULSE THAI v4.2",
     "date": "2026-12-17",
-    "updated_at": "17 Dec 2026 • 00:52 น.",
+    "updated_at": "17 Dec 2026 • 00:58 น.",
     "run_mode": "full",
     "pipeline_version": "4.2-production",
     "live_diesel_thb": 38.64,
@@ -808,6 +808,19 @@
     },
     {
       "id": "news-5",
+      "title": "เกษตรฯ เปิดผลตรวจสัตว์น้ำ 12 ชนิด ไม่พบโลหะหนักเกินมาตรฐาน",
+      "source": "ททบ. 5",
+      "url": "https://news.google.com/rss/articles/CBMixgVBVV95cUxObXN0WWtRem5mTzlGUGNUdjIxVm12NndtMHlWeTRMVGNfNEpLMVFacjF0VG94dFZsbmdHYUVRLUYxQlBkLTYtSGJ5ZnAyTHhELVFGaEdvNWtwdmI2ak82MDBQWVBuUjhEcHlQVTZvYkFZTFh3R0dDN2hTaFNCZThNRE9lQWFRS2s0NDJCZHhVekV4Wnd6Y210aTZUQXRDYnE2c3M4REs3VUNMeFQ4SV9LdzR1ekxKRTJaMFBldXgybVliZDlPQm5mNFZxTG0yakVxTjNTTnB1N1R0NzZaVmZ5WmRVQ1U0ak9yM2o3elFiakdRTTdhaGMwTnluVEdVb0RjSnl5eHltUGNfRU1JMHFfYjBhYU83d3RwS0dVS04tbS10c1pNY3NBdk9TTGhEWG9xMHA5NUFsYktDU0VRYU1VZkRpR3dPY1Y0alRISnF6Z3dra1pLeUstWDZyOS14R2xkb0xZTnpXQmF2ZER6enhicFZ6d2NjTkhXUWNnNEpkWkZtRzYtZ3Q3YkFYc3VidXNvZHFtYmpFS2duMWo0eUltTS05WEdMSmhLZnNzV2lkUkdJbmNBY2ZIanAwWXZELUJyUEEwdEQzS1N4bXE2c0xYZlFVOFpvd0RnX2FjX2xKUGtZYW1HdkN5WDVleVVIVDZhaGJpb2sweGdNVnVWSlgwSnFiX3pHTWJzd1ZVbjNTY3k0ZUdMWmkzTjF4ZDMxWFIwdjBwV0xhSVpjZmxldDlVc2hQc3J5NUdtekhnN0lHd3kxMXJGZmhfbEFETURJTnFkX2NPWk9NRGhkMUJELVRuRlU3VURoT0MzNmUwVXlhZmRacGlJR2JJVnFOeTRiYWdrcTJBNW1UdU94ZGFGakUxb3RVOVpMTksxbjl6X0hvdjQwNGtWR3duTTl5bUpaSm5yVzVXdzlpZ1lVaEVsbndhWVJBYUdNdw?oc=5",
+      "published": "Tue, 08 Dec 2026 08:00:00 GMT",
+      "province": "ภาพรวมประเทศ",
+      "region": "ภาพรวมทั้งประเทศ",
+      "zone_en": "ALL",
+      "category": "ความเคลื่อนไหวชาวเล",
+      "urgency": "normal",
+      "is_live": true
+    },
+    {
+      "id": "news-6",
       "title": "กรมประมงเผยผลตรวจสัตว์น้ำอ่าวแม่กลอง 12 ชนิด ปลอดโลหะหนักเกินมาตรฐาน เดินหน้าตรวจเข้มทั่วทะเลไทย",
       "source": "ข่าวสด",
       "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE8yTHFySlhzQXhIakY4eTFBN3o2Tm5jN29RQW1oZkhiZ2p1czd5cVJ6dExYN3VVTElXWEpHRHRsaUtpLVNJSF85QWMyaUtNNTJPQWF0SkVvZm54TXMzYUR6TVIxYWdUR3JDZG0weUJkODdTTXlic0JVaUxR?oc=5",
@@ -820,7 +833,7 @@
       "is_live": true
     },
     {
-      "id": "news-6",
+      "id": "news-7",
       "title": "“วัชระพล” ชี้ข่าวเก่าสารตกค้างปลาทูแม่กลอง ยันผลตรวจไม่เกินมาตรฐาน กรมประมงย้ำต่ำกว่าเกณฑ์ เฝ้าระวังโลหะหนักทะเลไทย",
       "source": "ผู้จัดการออนไลน์",
       "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9YMl93VXlnWnlDNXRERDhyUWFwbTJ2MExGVGVKYUVxZ25kak94c015SmlaY0RKUmdoSk81eUFPZVUwOVViN1BIOEMzZ3Vtc0lMTFctMzMwVmtKcDV4RVlPcw?oc=5",
@@ -830,19 +843,6 @@
       "zone_en": "UPPER_GULF",
       "category": "เตือนภัย & สภาพอากาศ",
       "urgency": "high",
-      "is_live": true
-    },
-    {
-      "id": "news-7",
-      "title": "เกษตรฯ เปิดผลตรวจสัตว์น้ำ 12 ชนิด ไม่พบโลหะหนักเกินมาตรฐาน",
-      "source": "ททบ. 5",
-      "url": "https://news.google.com/rss/articles/CBMixgVBVV95cUxObXN0WWtRem5mTzlGUGNUdjIxVm12NndtMHlWeTRMVGNfNEpLMVFacjF0VG94dFZsbmdHYUVRLUYxQlBkLTYtSGJ5ZnAyTHhELVFGaEdvNWtwdmI2ak82MDBQWVBuUjhEcHlQVTZvYkFZTFh3R0dDN2hTaFNCZThNRE9lQWFRS2s0NDJCZHhVekV4Wnd6Y210aTZUQXRDYnE2c3M4REs3VUNMeFQ4SV9LdzR1ekxKRTJaMFBldXgybVliZDlPQm5mNFZxTG0yakVxTjNTTnB1N1R0NzZaVmZ5WmRVQ1U0ak9yM2o3elFiakdRTTdhaGMwTnluVEdVb0RjSnl5eHltUGNfRU1JMHFfYjBhYU83d3RwS0dVS04tbS10c1pNY3NBdk9TTGhEWG9xMHA5NUFsYktDU0VRYU1VZkRpR3dPY1Y0alRISnF6Z3dra1pLeUstWDZyOS14R2xkb0xZTnpXQmF2ZER6enhicFZ6d2NjTkhXUWNnNEpkWkZtRzYtZ3Q3YkFYc3VidXNvZHFtYmpFS2duMWo0eUltTS05WEdMSmhLZnNzV2lkUkdJbmNBY2ZIanAwWXZELUJyUEEwdEQzS1N4bXE2c0xYZlFVOFpvd0RnX2FjX2xKUGtZYW1HdkN5WDVleVVIVDZhaGJpb2sweGdNVnVWSlgwSnFiX3pHTWJzd1ZVbjNTY3k0ZUdMWmkzTjF4ZDMxWFIwdjBwV0xhSVpjZmxldDlVc2hQc3J5NUdtekhnN0lHd3kxMXJGZmhfbEFETURJTnFkX2NPWk9NRGhkMUJELVRuRlU3VURoT0MzNmUwVXlhZmRacGlJR2JJVnFOeTRiYWdrcTJBNW1UdU94ZGFGakUxb3RVOVpMTksxbjl6X0hvdjQwNGtWR3duTTl5bUpaSm5yVzVXdzlpZ1lVaEVsbndhWVJBYUdNdw?oc=5",
-      "published": "Tue, 08 Dec 2026 08:00:00 GMT",
-      "province": "ภาพรวมประเทศ",
-      "region": "ภาพรวมทั้งประเทศ",
-      "zone_en": "ALL",
-      "category": "ความเคลื่อนไหวชาวเล",
-      "urgency": "normal",
       "is_live": true
     },
     {
@@ -886,19 +886,6 @@
     },
     {
       "id": "news-11",
-      "title": "คอมเมนต์เอกฉันท์! กรมประมง เปิดตัวแอปฯ AI จำแนกปลา เจอทดสอบจริงสับสนกุ้งเป็นปลาทู ข้อมูลยังคลาดเคลื่อน-ไม่เสถียร | THE ROOM 44 CHANNEL",
-      "source": "LINE TODAY",
-      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5tYjZiYTUwS09Pb08xTTJLMk1lVURCYU9Ia2xXZ25tZHV6Mmw1bjVvNXF4b2J5OTZaWjJ3MS1EZGYxTURBZTZuUVJhc25BU3JSa2NCbzNB?oc=5",
-      "published": "Fri, 01 May 2026 07:00:00 GMT",
-      "province": "ภาพรวมประเทศ",
-      "region": "ภาพรวมทั้งประเทศ",
-      "zone_en": "ALL",
-      "category": "ตลาด & ราคาสัตว์น้ำ",
-      "urgency": "normal",
-      "is_live": true
-    },
-    {
-      "id": "news-12",
       "title": "หมูเนื้อแดงล้วน 120 บาท/กิโลกรัม อกไก่ 80 บาท/กิโลกรัม ปลาดุก 60 บาท/กิโลกรัม",
       "source": "bangkokbiznews",
       "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1ET3J3a01nUVpxYkpyWUw0V3JWZkY5SzVENXd3SkxTZnowc3loLTkyejctRldmcFA5TkZDbVhUNjhkMVJkOEV5clFYbjMzYXh6ZjVwVlhEX21OZjlW?oc=5",
@@ -907,6 +894,19 @@
       "region": "ภาพรวมทั้งประเทศ",
       "zone_en": "ALL",
       "category": "ความเคลื่อนไหวชาวเล",
+      "urgency": "normal",
+      "is_live": true
+    },
+    {
+      "id": "news-12",
+      "title": "คอมเมนต์เอกฉันท์! กรมประมง เปิดตัวแอปฯ AI จำแนกปลา เจอทดสอบจริงสับสนกุ้งเป็นปลาทู ข้อมูลยังคลาดเคลื่อน-ไม่เสถียร | THE ROOM 44 CHANNEL",
+      "source": "LINE TODAY",
+      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5tYjZiYTUwS09Pb08xTTJLMk1lVURCYU9Ia2xXZ25tZHV6Mmw1bjVvNXF4b2J5OTZaWjJ3MS1EZGYxTURBZTZuUVJhc25BU3JSa2NCbzNB?oc=5",
+      "published": "Fri, 01 May 2026 07:00:00 GMT",
+      "province": "ภาพรวมประเทศ",
+      "region": "ภาพรวมทั้งประเทศ",
+      "zone_en": "ALL",
+      "category": "ตลาด & ราคาสัตว์น้ำ",
       "urgency": "normal",
       "is_live": true
     }
